@@ -1,0 +1,24 @@
+# Database dumps with real data (keep only database/schema.sql and database/seed.sql)
+*.sql
+!database/schema.sql
+!database/seed.sql
+
+# Local environment / secrets
+.env
+.env.*
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Claude / graphify local output
+graphify-out/
+
+# Note: node_modules/ is intentionally committed — Bootstrap, Bootstrap Icons
+# and Popper are vendored there and loaded directly (no package.json / build step).

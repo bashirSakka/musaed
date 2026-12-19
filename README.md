@@ -1,0 +1,94 @@
+# Furqan
+
+A bilingual (Arabic/English) admin dashboard for tracking charitable aid — managing beneficiaries, the support given to them, and the reasons behind that support.
+
+## Overview
+
+Furqan is a lightweight, framework-free PHP MVC application backed by MySQL. It lets an administrator:
+
+- Add, view, and manage **beneficiaries** (name, phone, notes, whether the beneficiary is a child enrolled in a *kottab*/Quran school, etc.)
+- Record **support** given to beneficiaries (type, amount, date)
+- Maintain a list of **support reasons**
+- Filter and search beneficiaries by reason, support type, or date
+- Delete beneficiary support records
+- Switch the UI language between Arabic (default, RTL) and English (LTR)
+
+## Tech Stack
+
+- **Backend:** Plain PHP (no framework) with a hand-rolled front-controller router and a Controller/Model/Views structure
+- **Database:** MySQL, accessed via PDO (database name: `furqan`)
+- **Frontend:** Bootstrap 5, Bootstrap Icons, Popper.js (vendored under `node_modules/`, no build step — loaded directly via relative paths)
+- **i18n:** Custom `__()` translator with `Lang/en.php` and `Lang/ar.php` dictionaries
+
+## Project Structure
+
+```
+Furqan1/
+├── index.php              # Front controller / router
+├── .htaccess               # Rewrite rules (routes non-file requests to index.php)
+├── LOGO.jpg                 # Site logo used in the navbar
+├── Controller/
+│   ├── BeneficiaryController.php   # CRUD for beneficiaries, pagination, name-dup check
+│   ├── SupportController.php       # Add/list support given to beneficiaries
+│   ├── ReasonController.php        # CRUD for support reasons
+│   ├── DeleteController.php        # Delete beneficiary/support records
+│   ├── FilteringController.php     # Filter beneficiaries by reason/support/date
+│   └── SearchController.php        # AJAX-style beneficiary name search
+├── Model/
+│   ├── Beneficiary.php
+│   ├── Reason.php
+│   ├── Support.php
+│   └── SupportRecord.php           # Plain PDO fetch-class models
+├── Views/
+│   ├── index.php            # Admin dashboard / stats
+│   ├── settings.php
+│   ├── add_beneficiary.php
+│   ├── view_beneficiary.php
+│   └── filtering.php
+├── Components/
+│   └── navbar.php           # Bootstrap navbar, logo, settings link, language switch
+├── Config/
+│   ├── db.php                # PDO MySQL connection
+│   ├── lang.php               # Language selection / __() translator
+│   └── global_path.php        # BASE_URL / BASE_PATH constants
+├── Lang/
+│   ├── en.php                 # English translation strings
+│   └── ar.php                  # Arabic translation strings
+└── Assets/                    # Static assets (CSS/JS/images)
+```
+
+## Routing
+
+`index.php` is a simple front controller. It maps known URI paths to view files:
+
+| Route | View |
+|---|---|
+| `/` | `Views/index.php` |
+| `/settings` | `Views/settings.php` |
+| `/add_beneficiary` | `Views/add_beneficiary.php` |
+| `/view_beneficiary` | `Views/view_beneficiary.php` |
+| `/filtering` | `Views/filtering.php` |
+
+`.htaccess` rewrites non-existent files/directories to `index.php` (`RewriteBase /Furqan1/`).
+
+## Database
+
+The app connects to a MySQL database named `furqan` via PDO (see `Config/db.php`). The full schema (keys, foreign keys) is in `database/schema.sql`. Tables:
+
+- `beneficiaries` — full name, phone, `child_in_kottab`, notes, reason reference
+- `support_reason` — reasons support is given
+- `supports` — types of support
+- `beneficiary_supports` — links a beneficiary + support + reason + amount + date given
+
+## Setup (XAMPP)
+
+1. Place the project in `htdocs` (already at `c:\xampp\htdocs\Furqan1`).
+2. Create the database: `mysql -u root -p < database/schema.sql` (creates `furqan` and all tables), then optionally `mysql -u root -p furqan < database/seed.sql` for the default reasons and support types.
+3. Update credentials in `Config/db.php` if needed.
+4. Ensure `.htaccess`/mod_rewrite is enabled in Apache.
+5. Visit `http://localhost/Furqan1/` in a browser.
+
+## Notes
+
+- No `composer.json` or root `package.json` — dependencies (Bootstrap, Bootstrap Icons, Popper.js) are vendored directly under `node_modules/` and referenced via relative paths, not managed via npm.
+- Default language is Arabic (RTL); switchable to English via the navbar.
