@@ -82,7 +82,9 @@ if (isset($_GET["filter-out"])) {
 
                             <div class="mb-3">
                                 <label class="form-label"> <?= __('Date') ?></label>
-                                <input type="number" name="date" class="form-control">
+                                <input type="number" name="date" class="form-control" min="1900" max="2100"
+                                    placeholder="<?= date('Y') ?>"
+                                    value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
                             </div>
 
                             <button class="btn btn-primary w-100" name="filter-out">

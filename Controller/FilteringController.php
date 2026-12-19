@@ -7,10 +7,16 @@ function getFilteredBeneficiaries(array $filters)
     $params = [];
     $sql = "SELECT DISTINCT b.* FROM beneficiaries b";
 
-    // Optional join only if filtering by support type or date
-    $joinSupport = !empty($filters['support_id']) || !empty($filters['date']) || empty($filters);
+    // The form's date field is a year (e.g. 2026). Ignore anything that isn't one.
+    $year = (int) ($filters['year'] ?? 0);
+    if ($year < 1900 || $year > 2100) {
+        $year = 0;
+    }
+
+    // Join support records only when filtering by support type or year
+    $joinSupport = !empty($filters['support_id']) || $year > 0;
     if ($joinSupport) {
-        $sql .= " LEFT JOIN beneficiary_supports bs ON bs.beneficiary_id = b.id";
+        $sql .= " INNER JOIN beneficiary_supports bs ON bs.beneficiary_id = b.id";
     }
 
     // Conditions array
@@ -19,23 +25,26 @@ function getFilteredBeneficiaries(array $filters)
     // Reason filter
     if (!empty($filters['reason_id'])) {
         $conditions[] = "b.reason_id = :reason_id";
-        $params[':reason_id'] = $filters['reason_id'];
+        $params[':reason_id'] = (int) $filters['reason_id'];
     }
 
     // Support type filter
     if (!empty($filters['support_id'])) {
         $conditions[] = "bs.support_id = :support_id";
-        $params[':support_id'] = $filters['support_id'];
+        $params[':support_id'] = (int) $filters['support_id'];
     }
 
-    // Date filter
-    if (!empty($filters['date'])) {
-        $conditions[] = "DATE(bs.date_given) = :date";
-        $params[':date'] = $filters['date'];
-    } elseif ($joinSupport) {
-        // default: current year only if support join exists
+    // Year filter: support given in the chosen year,
+    // or the current year when only a support type is chosen
+    if ($joinSupport) {
         $conditions[] = "YEAR(bs.date_given) = :year";
-        $params[':year'] = date('Y');
+        $params[':year'] = $year > 0 ? $year : (int) date('Y');
+    }
+
+    // Name search
+    if (!empty($filters['search'])) {
+        $conditions[] = "b.full_name LIKE :search";
+        $params[':search'] = '%' . trim($filters['search']) . '%';
     }
 
     // Child filter

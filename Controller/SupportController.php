@@ -70,14 +70,16 @@ function getBeneficiarySupports($id)
 
 function findSupportById($id)
 {
-    $stmt = $GLOBALS["pdo"]->query("SELECT * FROM supports where id=$id");
+    $stmt = $GLOBALS["pdo"]->prepare("SELECT * FROM supports WHERE id = ?");
+    $stmt->execute([(int) $id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, "Support");
     $row = $stmt->fetch();
     return $row ? $row : null;
 }
 function findRecordByID($id)
 {
-    $stmt = $GLOBALS["pdo"]->query("SELECT * FROM beneficiary_supports where beneficiary_id=$id");
+    $stmt = $GLOBALS["pdo"]->prepare("SELECT * FROM beneficiary_supports WHERE beneficiary_id = ?");
+    $stmt->execute([(int) $id]);
     $stmt->setFetchMode(PDO::FETCH_CLASS, "SupportRecord");
     return $stmt->fetch();
 }
