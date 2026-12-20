@@ -1,6 +1,6 @@
 <?php
 
-include_once '../Model/Reason.php';
+include_once __DIR__ . '/../Model/Reason.php';
 // Add new reason
 function addReason()
 {

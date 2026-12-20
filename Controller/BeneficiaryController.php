@@ -1,5 +1,5 @@
 <?php
-include_once '../Model/Beneficiary.php';
+include_once __DIR__ . '/../Model/Beneficiary.php';
 
 $perPage = 9;
 $GLOBALS["perPage"] = $perPage;

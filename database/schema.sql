@@ -51,6 +51,19 @@ CREATE TABLE IF NOT EXISTS `beneficiaries` (
     REFERENCES `support_reason` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- Admin accounts that can sign in. Create one with: php bin/create_user.php <username>
+CREATE TABLE IF NOT EXISTS `users` (
+  `id`              INT          NOT NULL AUTO_INCREMENT,
+  `username`        VARCHAR(50)  NOT NULL,
+  `password_hash`   VARCHAR(255) NOT NULL,
+  `failed_attempts` INT          NOT NULL DEFAULT 0,
+  `locked_until`    DATETIME     DEFAULT NULL,
+  `last_login_at`   DATETIME     DEFAULT NULL,
+  `created_at`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- Each time support is given to a beneficiary
 CREATE TABLE IF NOT EXISTS `beneficiary_supports` (
   `id`             INT           NOT NULL AUTO_INCREMENT,

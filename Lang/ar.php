@@ -69,5 +69,15 @@ return [
 
     'Add New Support Type' => 'إضافة نوع دعم جديد',
     'Add Type' => 'إضافة النوع',
-    'Existing Support Types' => 'أنواع الدعم الحالية'
+    'Existing Support Types' => 'أنواع الدعم الحالية',
+
+    'Dashboard' => 'لوحة التحكم',
+    'Login' => 'تسجيل الدخول',
+    'Sign in to continue' => 'سجّل الدخول للمتابعة',
+    'Username' => 'اسم المستخدم',
+    'Password' => 'كلمة المرور',
+    'Log out' => 'تسجيل الخروج',
+    'Invalid username or password' => 'اسم المستخدم أو كلمة المرور غير صحيحة',
+    'Too many failed attempts. Try again in 15 minutes.' => 'محاولات فاشلة كثيرة. حاول مرة أخرى بعد 15 دقيقة.',
+    'Session expired, please try again' => 'انتهت صلاحية الجلسة، حاول مرة أخرى',
 ];

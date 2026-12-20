@@ -68,6 +68,10 @@ Furqan1/
 | `/add_beneficiary` | `Views/add_beneficiary.php` |
 | `/view_beneficiary` | `Views/view_beneficiary.php` |
 | `/filtering` | `Views/filtering.php` |
+| `/login` | `Views/login.php` (the only page open without signing in) |
+| `/logout` | POST only; signs out |
+
+Every route except `/login` requires a signed-in user (see `Config/auth.php`). `.htaccess` also blocks direct requests to internal folders (`Config/`, `Views/`, `Model/`, `.git/`, `database/`, `bin/` ...).
 
 `.htaccess` rewrites non-existent files/directories to `index.php` (`RewriteBase /Furqan1/`).
 
@@ -79,14 +83,17 @@ The app connects to a MySQL database named `furqan` via PDO (see `Config/db.php`
 - `support_reason` — reasons support is given
 - `supports` — types of support
 - `beneficiary_supports` — links a beneficiary + support + reason + amount + date given
+- `users` — admin accounts (hashed passwords, failed-login lockout)
 
 ## Setup (XAMPP)
 
 1. Place the project in `htdocs` (already at `c:\xampp\htdocs\Furqan1`).
 2. Create the database: `mysql -u root -p < database/schema.sql` (creates `furqan` and all tables), then optionally `mysql -u root -p furqan < database/seed.sql` for the default reasons and support types.
-3. Update credentials in `Config/db.php` if needed.
-4. Ensure `.htaccess`/mod_rewrite is enabled in Apache.
-5. Visit `http://localhost/Furqan1/` in a browser.
+   - Already have a `furqan` database? Run `mysql -u root -p furqan < database/migrations/001_add_users.sql` instead to add the `users` table.
+3. Create the first admin account: `php bin/create_user.php admin` (asks for a password, at least 10 characters). Run it again with the same username to reset a password.
+4. Database credentials default to `root` with no password on `localhost`; override them with the `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` environment variables, or edit `Config/db.php`.
+5. Ensure `.htaccess`/mod_rewrite is enabled in Apache (`AllowOverride All`).
+6. Visit `http://localhost/Furqan1/` and sign in.
 
 ## Notes
 

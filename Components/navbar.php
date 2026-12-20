@@ -7,8 +7,8 @@ function getUrlWithLang($newLang)
     // 2. Update or add the language parameter
     $params['lang'] = $newLang;
 
-    // 3. Rebuild the query string: page=2&id=5&lang=en
-    return $_SERVER['PHP_SELF'] . '?' . http_build_query($params);
+    // 3. Rebuild the query string on the current page: ?page=2&id=5&lang=en
+    return '?' . htmlspecialchars(http_build_query($params));
 }
 function genNav()
 {
@@ -40,6 +40,17 @@ function genNav()
 <a href="' . getUrlWithLang('ar') . '" class="d-flex align-items-center">
     <button type="button" class="btn text-white d-flex btn-sm fs-5">AR</button>
 </a>
+
+            <!-- Signed-in user + logout -->
+            <form method="POST" action="' . BASE_URL . '/logout" class="d-flex align-items-center ms-2">
+                ' . csrf_field() . '
+                <span class="text-white-50 small me-2 d-none d-md-inline">
+                    <i class="bi bi-person-circle"></i> ' . htmlspecialchars(current_user()['username'] ?? '') . '
+                </span>
+                <button type="submit" class="btn btn-outline-light btn-sm" title="' . htmlspecialchars(__('Log out')) . '">
+                    <i class="bi bi-box-arrow-right"></i> ' . htmlspecialchars(__('Log out')) . '
+                </button>
+            </form>
 </div>
 </div>
 </nav>

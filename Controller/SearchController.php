@@ -1,5 +1,10 @@
 <?php
-require_once '../Config/global_path.php';
+require_once __DIR__ . '/../Config/auth.php';
+start_secure_session();
+if (!current_user()) {
+    http_response_code(401);
+    exit;
+}
 $pdo = require '../Config/db.php';
 require_once BASE_PATH . '/Controller\BeneficiaryController.php';
 require_once BASE_PATH . '/Controller\ReasonController.php';
@@ -61,7 +66,7 @@ foreach ($beneficiaries as $b):
             </div>
 
             <div class="card-footer bg-white border-0">
-                <a href="../Views/view_beneficiary.php?id=<?= $b->id ?>" class="btn btn-sm btn-outline-primary w-100">
+                <a href="<?= BASE_URL ?>/view_beneficiary?id=<?= (int) $b->id ?>" class="btn btn-sm btn-outline-primary w-100">
                     View Details
                 </a>
             </div>
