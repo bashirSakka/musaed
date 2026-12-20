@@ -2,10 +2,10 @@
 include_once 'Model/Support.php';
 include_once 'Model/SupportRecord.php';
 
-
-function addSupportToBeneficiary(Beneficiary $ben)
+// Read and check the add/edit support form. Returns [support type or null, date, amount, errors].
+function readSupportInput(): array
 {
-    $supportId = (int) ($_POST["support_id"] ?? 0);
+    $type = findSupportById((int) ($_POST["support_id"] ?? 0));
     $date = $_POST["date"] ?? '';
     // Accept Arabic digits too
     $amount = strtr(trim($_POST["amount"] ?? ''), [
@@ -14,7 +14,7 @@ function addSupportToBeneficiary(Beneficiary $ben)
     ]);
 
     $errors = [];
-    if (!findSupportById($supportId)) {
+    if (!$type) {
         $errors[] = "Choose a support type.";
     }
     $parsed = DateTime::createFromFormat('!Y-m-d', $date);
@@ -24,19 +24,110 @@ function addSupportToBeneficiary(Beneficiary $ben)
     if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/D', $amount)) { // fits DECIMAL(10,2)
         $errors[] = "Amount must be a number, such as 50 or 50.25.";
     }
+    return [$type, $date, $amount, $errors];
+}
+
+function addSupportToBeneficiary(Beneficiary $ben)
+{
+    [$type, $date, $amount, $errors] = readSupportInput();
     if ($errors) {
-        redirect_with_errors($errors, '/view_beneficiary?id=' . $ben->getId());
+        redirect_with_errors($errors, beneficiaryPath($ben->getId()), 'add_support');
     }
+    in_transaction(function () use ($ben, $type, $date, $amount) {
+        $GLOBALS["pdo"]->prepare("INSERT INTO beneficiary_supports (beneficiary_id, support_id, reason_id, date_given, amount)
+                                  VALUES (?, ?, ?, ?, ?)")
+            ->execute([$ben->getId(), $type->getId(), $ben->getReasonId(), $date, $amount]);
+        $record = findSupportRecord((int) $GLOBALS["pdo"]->lastInsertId(), $ben->getId());
+        log_activity('support_added', $ben->getId(), [['Support', null, supportSummary($record)]]);
+    });
+    redirect_with_success('Saved.', beneficiaryPath($ben->getId()));
+}
 
-    $stmt = $GLOBALS["pdo"]->prepare("
-    INSERT INTO beneficiary_supports
-    (beneficiary_id, support_id, reason_id, date_given, amount)
-    VALUES (?, ?, ?, ?, ?)
-");
-    $stmt->execute([$ben->getId(), $supportId, $ben->getReasonId(), $date, $amount]);
+function updateSupportRecord(Beneficiary $ben): void
+{
+    $record = findSupportRecord((int) ($_POST['record_id'] ?? 0), $ben->getId());
+    if (!$record || $record->isDeleted()) {
+        redirect_with_errors(['This record no longer exists.'], beneficiaryPath($ben->getId()));
+    }
+    [$type, $date, $amount, $errors] = readSupportInput();
+    if ($errors) {
+        redirect_with_errors($errors, beneficiaryPath($ben->getId()), 'edit_support');
+    }
+    in_transaction(function () use ($ben, $record, $type, $date, $amount) {
+        $GLOBALS["pdo"]->prepare("UPDATE beneficiary_supports SET support_id = ?, date_given = ?, amount = ? WHERE id = ?")
+            ->execute([$type->getId(), $date, $amount, $record->getId()]);
+        $old = supportSummary($record);
+        $new = supportSummary(findSupportRecord($record->getId(), $ben->getId()));
+        if ($old !== $new) {
+            log_activity('support_edited', $ben->getId(), [['Support', $old, $new]]);
+        }
+    });
+    redirect_with_success('Saved.', beneficiaryPath($ben->getId()));
+}
 
-    header("Location:" . $_SERVER['REQUEST_URI']);
-    exit;
+// One record of this beneficiary, deleted or not
+function findSupportRecord(int $id, int $beneficiaryId): ?SupportRecord
+{
+    $stmt = $GLOBALS["pdo"]->prepare("SELECT bs.*, s.name AS support_name, s.unit AS support_unit
+                                      FROM beneficiary_supports bs JOIN supports s ON s.id = bs.support_id
+                                      WHERE bs.id = ? AND bs.beneficiary_id = ?");
+    $stmt->execute([$id, $beneficiaryId]);
+    return $stmt->fetchObject("SupportRecord") ?: null;
+}
+
+// e.g. "50.25 $"; whole numbers are shown without decimals
+function formatAmount($amount, ?string $unit): string
+{
+    if ($amount === null) {
+        return '-';
+    }
+    $number = number_format((float) $amount, 2);
+    if (str_ends_with($number, '.00')) {
+        $number = substr($number, 0, -3);
+    }
+    return trim($number . ' ' . $unit);
+}
+
+// Plain text for the history, e.g. "Money, 50 $, 2026-03-05"
+function supportSummary(SupportRecord $record): string
+{
+    return $record->support_name . ', ' . formatAmount($record->getAmount(), $record->support_unit) . ', ' . $record->getDateGiven();
+}
+
+/**
+ * Total given per support type. Types are never added together because their units differ.
+ * Filters (all optional): beneficiary_id, support_id, year, month.
+ * Returns rows of name, unit, total, records.
+ */
+function getSupportTotals(array $filters = []): array
+{
+    $sql = "SELECT s.name, s.unit, SUM(bs.amount) AS total, COUNT(*) AS records
+            FROM beneficiary_supports bs JOIN supports s ON s.id = bs.support_id
+            WHERE bs.deleted_at IS NULL";
+    $params = [];
+    foreach ([
+        'beneficiary_id' => 'bs.beneficiary_id',
+        'support_id' => 'bs.support_id',
+        'year' => 'YEAR(bs.date_given)',
+        'month' => 'MONTH(bs.date_given)',
+    ] as $key => $column) {
+        if (!empty($filters[$key])) {
+            $sql .= " AND $column = ?";
+            $params[] = (int) $filters[$key];
+        }
+    }
+    $stmt = $GLOBALS["pdo"]->prepare($sql . " GROUP BY s.id, s.name, s.unit ORDER BY s.name");
+    $stmt->execute($params);
+    return $stmt->fetchAll();
+}
+
+// Totals as badges, e.g. "Money: 130 $"
+function showTotals(array $totals): void
+{
+    foreach ($totals as $t) {
+        echo '<span class="badge bg-success me-1 mb-1">' . htmlspecialchars($t['name']) . ': <bdi>'
+            . htmlspecialchars(formatAmount($t['total'], $t['unit'])) . '</bdi></span>';
+    }
 }
 
 
@@ -55,36 +146,16 @@ function formatDateGiven(string $date): string
     return date('d', $ts) . ' ' . __(date('M', $ts)) . ' ' . date('Y', $ts);
 }
 
-function getBeneficiarySupports($id)
+// Records of a beneficiary, newest first: the current ones, or the deleted ones
+function getBeneficiarySupports(int $id, bool $deleted = false): array
 {
-    // 1. Get everything in ONE query using JOIN
-    $sql = "SELECT bs.*, s.name AS support_name 
+    $stmt = $GLOBALS["pdo"]->prepare("SELECT bs.*, s.name AS support_name, s.unit AS support_unit
             FROM beneficiary_supports bs
             JOIN supports s ON bs.support_id = s.id
-            WHERE bs.beneficiary_id = ?
-            ORDER BY bs.date_given DESC";
-
-    $stmt = $GLOBALS["pdo"]->prepare($sql);
+            WHERE bs.beneficiary_id = ? AND bs.deleted_at IS " . ($deleted ? "NOT NULL" : "NULL") . "
+            ORDER BY bs.date_given DESC, bs.id DESC");
     $stmt->execute([$id]);
-
-    $supports = [];
-
-    // 2. Fetch directly into your Class
-    while ($row = $stmt->fetchObject("SupportRecord")) {
-
-        // Use the year for grouping
-        $year = date('Y', strtotime($row->getDateGiven()));
-
-        // 3. Store the formatted data
-        $supports[$year][] = [
-            'id' => $row->getId(),
-            'type' => $row->support_name, // Populated by the JOIN
-            'date' => formatDateGiven($row->getDateGiven()),
-            'amount' => $row->getAmount()
-        ];
-    }
-
-    return $supports;
+    return $stmt->fetchAll(PDO::FETCH_CLASS, "SupportRecord");
 }
 
 function findSupportById($id)
@@ -95,18 +166,10 @@ function findSupportById($id)
     $row = $stmt->fetch();
     return $row ? $row : null;
 }
-function findRecordByID($id)
-{
-    $stmt = $GLOBALS["pdo"]->prepare("SELECT * FROM beneficiary_supports WHERE beneficiary_id = ?");
-    $stmt->execute([(int) $id]);
-    $stmt->setFetchMode(PDO::FETCH_CLASS, "SupportRecord");
-    return $stmt->fetch();
-}
 
-function getGivenSupports()
+function countGivenSupports(): int
 {
-    $stmt = $GLOBALS["pdo"]->query("SELECT * FROM beneficiary_supports");
-    return $stmt->fetchAll(PDO::FETCH_CLASS, "SupportRecord");
+    return (int) $GLOBALS["pdo"]->query("SELECT COUNT(*) FROM beneficiary_supports WHERE deleted_at IS NULL")->fetchColumn();
 }
 
 // Add new support type
@@ -114,13 +177,14 @@ function addSupport()
 {
     $name = trim($_POST['type_name'] ?? '');
     $description = $_POST['type_description'] ?? '';
+    $unit = trim($_POST['type_unit'] ?? '');
     checkSettingName('supports', $name);
-    if (too_long($description)) {
+    if (too_long($description) || too_long($unit, 50)) {
         redirect_with_errors(["Text is too long."], '/settings');
     }
 
-    $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO supports (name, description) VALUES (:name, :description)");
-    $stmt->execute([':name' => $name, ':description' => $description]);
+    $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO supports (name, unit, description) VALUES (:name, :unit, :description)");
+    $stmt->execute([':name' => $name, ':unit' => $unit ?: null, ':description' => $description]);
     header("Location:" . BASE_URL . "/settings");
     exit;
 }
@@ -131,13 +195,14 @@ function updateSupport()
     $id = (int) ($_POST['type_id'] ?? 0);
     $name = trim($_POST['type_name'] ?? '');
     $description = $_POST['type_description'] ?? '';
+    $unit = trim($_POST['type_unit'] ?? '');
     checkSettingName('supports', $name, $id);
-    if (too_long($description)) {
+    if (too_long($description) || too_long($unit, 50)) {
         redirect_with_errors(["Text is too long."], '/settings');
     }
 
-    $stmt = $GLOBALS["pdo"]->prepare("UPDATE supports SET name=:name, description=:description WHERE id=:id");
-    $stmt->execute([':id' => $id, ':name' => $name, ':description' => $description]);
+    $stmt = $GLOBALS["pdo"]->prepare("UPDATE supports SET name=:name, unit=:unit, description=:description WHERE id=:id");
+    $stmt->execute([':id' => $id, ':name' => $name, ':unit' => $unit ?: null, ':description' => $description]);
     header("Location:" . BASE_URL . "/settings");
     exit;
 }

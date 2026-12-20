@@ -70,9 +70,25 @@ $beneficiaries = getBeneficiaries($page);
                 <div class="card shadow-sm">
                     <div class="card-body">
                         <h6 class="text-muted"><?= __('Supports Given') ?></h6>
-                        <h3 class="fw-bold"><?= count(getGivenSupports()); ?></h3>
+                        <h3 class="fw-bold"><?= countGivenSupports() ?></h3>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Totals given -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <?php foreach ([
+                    'Given this month' => ['year' => date('Y'), 'month' => date('n')],
+                    'Given this year' => ['year' => date('Y')],
+                ] as $label => $period): ?>
+                    <div class="mb-1">
+                        <span class="text-muted me-2"><?= __($label) ?>:</span>
+                        <?php $totals = getSupportTotals($period); ?>
+                        <?php if ($totals) { showTotals($totals); } else { echo '-'; } ?>
+                    </div>
+                <?php endforeach; ?>
             </div>
         </div>
 
@@ -111,9 +127,9 @@ $beneficiaries = getBeneficiaries($page);
                         <div class="card card-hover shadow-sm h-100">
                             <div class="card-body">
                                 <h5 class="fw-bold mb-2"><?= htmlspecialchars($b->getFullName()) ?></h5>
-                                <?php if ($b->getChildInKottab() != null): ?>
+                                <?php if ($children = childrenNames($b->getId())): ?>
                                     <h5 class="text-muted mb-2"><?= __('child name') ?>: <span
-                                            class="badge bg-danger"><?= htmlspecialchars($b->getChildInKottab()) ?></span>
+                                            class="badge bg-danger"><?= htmlspecialchars(implode(' - ', $children)) ?></span>
                                     </h5>
                                 <?php endif ?>
                                 <p class="text-muted mb-2"><?= $b->getReasonId() ? htmlspecialchars(reasonName($b->getReasonId()) ?? '-') : '-'

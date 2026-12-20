@@ -8,6 +8,7 @@ if (!current_user()) {
 }
 $pdo = require __DIR__ . '/../Config/db.php';
 require_once BASE_PATH . '/Controller/BeneficiaryController.php';
+require_once BASE_PATH . '/Controller/ChildController.php';
 require_once BASE_PATH . '/Controller/ReasonController.php';
 require_once BASE_PATH . '/Config/lang.php';
 
@@ -21,7 +22,7 @@ if (!is_string($search) || $search === '') {
 $stmt = $GLOBALS["pdo"]->prepare("
     SELECT b.*
     FROM beneficiaries b
-    WHERE b.full_name LIKE ?
+    WHERE b.full_name LIKE ? AND b.deleted_at IS NULL
     ORDER BY b.created_at DESC
     LIMIT 20
 ");
@@ -43,11 +44,11 @@ foreach ($beneficiaries as $b):
                     <?= htmlspecialchars($b->full_name) ?>
                 </h5>
 
-                <?php if (!empty($b->child_in_kottab)): ?>
+                <?php if ($children = childrenNames((int) $b->id)): ?>
                     <p class="text-muted mb-2">
                         <?= __('child name') ?>:
                         <span class="badge bg-danger">
-                            <?= htmlspecialchars($b->child_in_kottab) ?>
+                            <?= htmlspecialchars(implode(' - ', $children)) ?>
                         </span>
                     </p>
                 <?php endif; ?>

@@ -1,10 +1,11 @@
 const checkbox = document.querySelector("#check_kottab");
 const sonInput = document.querySelector("#son_name");
 if (checkbox) {
-  sonInput.style.display = "none";
-  checkbox.addEventListener("change", function () {
-    sonInput.style.display = this.checked ? "block" : "none";
-  });
+  const toggleSon = () => {
+    sonInput.style.display = checkbox.checked ? "block" : "none";
+  };
+  toggleSon(); // the box may already be ticked when a rejected form is shown again
+  checkbox.addEventListener("change", toggleSon);
 }
 
 // Live search logic
@@ -38,3 +39,20 @@ if (input && defaultResults && resultsDiv) {
       });
   });
 }
+
+// Edit support: one form on the page, filled from the record whose button was clicked
+document.querySelectorAll("[data-edit-support]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const form = document.querySelector("#editRecordModal form");
+    const record = JSON.parse(button.dataset.editSupport);
+    for (const [name, value] of Object.entries(record)) {
+      form.elements[name].value = value;
+    }
+  });
+});
+
+// Reopen a form that was just rejected
+window.addEventListener("load", () => {
+  const rejected = document.querySelector(".modal[data-reopen]");
+  if (rejected) bootstrap.Modal.getOrCreateInstance(rejected).show();
+});

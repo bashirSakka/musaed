@@ -5,9 +5,9 @@ class Beneficiary
     private ?int $reason_id;
     private ?string $full_name;
     private ?string $phone;
-    private ?string $child_in_kottab;
     private ?string $notes;
     private string $created_at;
+    private ?string $deleted_at; // set when archived
 
 
 
@@ -33,9 +33,9 @@ class Beneficiary
         return $this->phone;
     }
 
-    public function getChildInKottab(): ?string
+    public function isArchived(): bool
     {
-        return $this->child_in_kottab;
+        return $this->deleted_at !== null;
     }
 
     public function getNotes(): ?string
@@ -64,10 +64,6 @@ class Beneficiary
 
     // public function setPhone(?string $phone): void {
     //     $this->phone = $phone;
-    // }
-
-    // public function setChildInKottab(bool $child_in_kottab): void {
-    //     $this->child_in_kottab = $child_in_kottab;
     // }
 
     // public function setNotes(?string $notes): void {

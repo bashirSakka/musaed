@@ -4,46 +4,51 @@ include_once 'Model/SupportRecord.php';
 include_once 'Model/Reason.php';
 include_once 'Model/Beneficiary.php';
 
+// Beneficiaries and support records are only marked as deleted, so they can be restored.
 
-function deleteBeneficiarySupport(
-) {
-    $beneficiaryId = (int) $_POST['beneficiary_id'];
-    $supportId = (int) $_POST['type'];
-
-    // 2️⃣ Delete the support record
-    $stmt = $GLOBALS["pdo"]->prepare("
-    DELETE FROM beneficiary_supports
-    WHERE id = ? AND beneficiary_id = ?
-");
-    $stmt->execute([$supportId, $beneficiaryId]);
-
-    // 3️⃣ Redirect back to beneficiary page
-    header("Location: " . $_SERVER['HTTP_REFERER']);
-    exit;
-
-}
-function deleteBeneficiaryYearSupport(
-
-
-) {
-    $beneficiaryId = (int) $_POST['beneficiary_id'];
-    $year = (int) $_POST['year'];
-
-
-    // 2️⃣ Delete the support record
-    $stmt = $GLOBALS["pdo"]->prepare("
-    DELETE FROM beneficiary_supports
-    WHERE  beneficiary_id = ?
-    AND YEAR(date_given) = ?
-");
-    $stmt->execute([$beneficiaryId, $year]);
-
-    // 3️⃣ Redirect back to beneficiary page
-    header("Location: " . $_SERVER['HTTP_REFERER']);
-    exit;
-
+function setSupportDeleted(Beneficiary $ben, bool $deleted): void
+{
+    $record = findSupportRecord((int) ($_POST['record_id'] ?? 0), $ben->getId());
+    if ($record && $record->isDeleted() !== $deleted) {
+        in_transaction(function () use ($ben, $record, $deleted) {
+            $GLOBALS["pdo"]->prepare("UPDATE beneficiary_supports SET deleted_at = " . ($deleted ? "NOW()" : "NULL") . " WHERE id = ?")
+                ->execute([$record->getId()]);
+            $summary = supportSummary($record);
+            log_activity($deleted ? 'support_deleted' : 'support_restored', $ben->getId(),
+                [['Support', $deleted ? $summary : null, $deleted ? null : $summary]]);
+        });
+    }
+    redirect_with_success($deleted ? 'Deleted. You can restore it from Deleted records.' : 'Restored.', beneficiaryPath($ben->getId()));
 }
 
+function deleteBeneficiaryYearSupport(Beneficiary $ben): void
+{
+    $year = (int) ($_POST['year'] ?? 0);
+    in_transaction(function () use ($ben, $year) {
+        $stmt = $GLOBALS["pdo"]->prepare("UPDATE beneficiary_supports SET deleted_at = NOW()
+            WHERE beneficiary_id = ? AND YEAR(date_given) = ? AND deleted_at IS NULL");
+        $stmt->execute([$ben->getId(), $year]);
+        if ($stmt->rowCount()) {
+            log_activity('support_deleted', $ben->getId(),
+                [['Year', (string) $year, null], ['Number of records', (string) $stmt->rowCount(), null]]);
+        }
+    });
+    redirect_with_success('Deleted. You can restore it from Deleted records.', beneficiaryPath($ben->getId()));
+}
+
+// The person is hidden from lists and filters. Support already given to them still counts in the totals.
+function setBeneficiaryArchived(Beneficiary $ben, bool $archived): void
+{
+    if ($ben->isArchived() !== $archived) {
+        in_transaction(function () use ($ben, $archived) {
+            $GLOBALS["pdo"]->prepare("UPDATE beneficiaries SET deleted_at = " . ($archived ? "NOW()" : "NULL") . " WHERE id = ?")
+                ->execute([$ben->getId()]);
+            log_activity($archived ? 'beneficiary_archived' : 'beneficiary_restored', $ben->getId());
+        });
+    }
+    redirect_with_success($archived ? 'Archived. You can restore this person here.' : 'Restored.',
+        $archived ? '/archive' : beneficiaryPath($ben->getId()));
+}
 
 // Delete reason
 function deleteReason()
@@ -67,12 +72,5 @@ function deleteSupport()
         redirect_with_errors(["This support type has been given to beneficiaries, so it can't be deleted."], '/settings');
     }
     header("Location:" . BASE_URL . "/settings");
-    exit;
-}// Delete beneficiary
-function deleteBeneficiary()
-{
-    $stmt = $GLOBALS["pdo"]->prepare("DELETE FROM beneficiaries WHERE id=:id");
-    $stmt->execute([':id' => $_POST['beneficiary_id']]);
-    header("Location:" . BASE_URL . "/");
     exit;
 }

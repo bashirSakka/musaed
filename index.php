@@ -5,8 +5,11 @@ start_secure_session();
 
 require_once 'Config/lang.php';
 require_once 'Components/navbar.php';
+require_once 'Components/form_parts.php';
 require_once 'Controller/AuthController.php';
+require_once 'Controller/ActivityController.php';
 require_once 'Controller/BeneficiaryController.php';
+require_once 'Controller/ChildController.php';
 require_once 'Controller/SupportController.php';
 require_once 'Controller/ReasonController.php';
 require_once 'Controller/DeleteController.php';
@@ -67,7 +70,8 @@ $routes = [
     '/settings' => 'Views/settings.php',
     '/add_beneficiary' => 'Views/add_beneficiary.php',
     '/view_beneficiary' => 'Views/view_beneficiary.php',
-    '/filtering' => 'Views/filtering.php'
+    '/filtering' => 'Views/filtering.php',
+    '/archive' => 'Views/archive.php'
 ];
 
 if (array_key_exists($uri, $routes)) {

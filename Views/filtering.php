@@ -83,9 +83,9 @@ if (isset($_GET["filter-out"])) {
 
 
                             <div class="mb-3">
-                                <label class="form-label"> <?= __('Date') ?></label>
+                                <label class="form-label"> <?= __('Year') ?></label>
                                 <input type="number" name="date" class="form-control" min="1900" max="2100"
-                                    placeholder="<?= date('Y') ?>"
+                                    placeholder="<?= __('All years') ?>"
                                     value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
                             </div>
 
@@ -163,9 +163,9 @@ if (isset($_GET["filter-out"])) {
                                                 <?php endif; ?>
                                             </td>
                                             <!-- Child In Kottab -->
-                                            <?php if ($b->getChildInKottab()): ?>
+                                            <?php if ($children = childrenNames($b->getId())): ?>
                                                 <td class="text-muted">
-                                                    <?= htmlspecialchars($b->getChildInKottab()) ?>
+                                                    <?= htmlspecialchars(implode(' - ', $children)) ?>
                                                 </td>
                                             <?php else: ?>
                                                 <td class="text-muted">
@@ -175,17 +175,14 @@ if (isset($_GET["filter-out"])) {
 
                                             <!-- Actions -->
                                             <td class="text-end">
-                                                <?php $supports = getBeneficiarySupports($b->getId());
-                                                ?>
-
-                                                <?php if ($supports != false): ?>
-                                                    <?php foreach ($supports as $year => $support): ?>
-                                                        <?php foreach ($support as $s): ?>
-                                                            <span class="badge bg-success">
-                                                                <?= htmlspecialchars($s["type"]) ?>
-                                                            </span>
-                                                        <?php endforeach; ?>
-                                                    <?php endforeach; ?>
+                                                <?php // Totals for the chosen type and year, like the filter itself
+                                                $totals = getSupportTotals([
+                                                    'beneficiary_id' => $b->getId(),
+                                                    'support_id' => $filters['support_id'],
+                                                    'year' => filterYear($filters),
+                                                ]); ?>
+                                                <?php if ($totals): ?>
+                                                    <?php showTotals($totals); ?>
                                                 <?php else: ?>
                                                     <span class="badge bg-danger"><?= __('not given any') ?></span>
                                                 <?php endif; ?>

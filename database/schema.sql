@@ -21,25 +21,24 @@ CREATE TABLE IF NOT EXISTS `support_reason` (
 CREATE TABLE IF NOT EXISTS `supports` (
   `id`          INT          NOT NULL AUTO_INCREMENT,
   `name`        VARCHAR(255) NOT NULL,
+  `unit`        VARCHAR(50)  DEFAULT NULL, -- what amounts are counted in, e.g. $ or pack
   `description` VARCHAR(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- People receiving support.
--- `child_in_kottab` holds the child's full name as free text; the app links a
--- parent to a child by matching it against another row's `full_name`.
+-- People receiving support. Two people may share a name.
+-- `deleted_at` is set when someone is archived; the app never deletes the row.
 CREATE TABLE IF NOT EXISTS `beneficiaries` (
   `id`              INT          NOT NULL AUTO_INCREMENT,
   `reason_id`       INT          DEFAULT NULL,
   `full_name`       VARCHAR(255) NOT NULL,
   `phone`           VARCHAR(50)  DEFAULT NULL,
-  `child_in_kottab` VARCHAR(255) DEFAULT NULL,
   `notes`           TEXT         DEFAULT NULL,
   `created_at`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `deleted_at`      DATETIME     DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `full_name` (`full_name`),
-  UNIQUE KEY `child_in_kottab` (`child_in_kottab`),
+  KEY `full_name` (`full_name`),
   KEY `fk_beneficiaries_reason` (`reason_id`),
   CONSTRAINT `fk_beneficiaries_reason` FOREIGN KEY (`reason_id`)
     REFERENCES `support_reason` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
@@ -66,6 +65,7 @@ CREATE TABLE IF NOT EXISTS `beneficiary_supports` (
   `reason_id`      INT           DEFAULT NULL,
   `amount`         DECIMAL(10,2) DEFAULT NULL,
   `date_given`     DATE          NOT NULL,
+  `deleted_at`     DATETIME      DEFAULT NULL, -- set when the record is deleted; it can be restored
   PRIMARY KEY (`id`),
   KEY `fk_bs_beneficiary` (`beneficiary_id`),
   KEY `fk_bs_support` (`support_id`),
@@ -76,4 +76,38 @@ CREATE TABLE IF NOT EXISTS `beneficiary_supports` (
     REFERENCES `supports` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_bs_reason` FOREIGN KEY (`reason_id`)
     REFERENCES `support_reason` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Children of a beneficiary. `child_id` is set when the child has their own record;
+-- otherwise only `child_name` is known.
+CREATE TABLE IF NOT EXISTS `beneficiary_children` (
+  `id`         INT          NOT NULL AUTO_INCREMENT,
+  `parent_id`  INT          NOT NULL,
+  `child_id`   INT          DEFAULT NULL,
+  `child_name` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `parent_child` (`parent_id`, `child_id`),
+  KEY `fk_bc_child` (`child_id`),
+  CONSTRAINT `fk_bc_parent` FOREIGN KEY (`parent_id`)
+    REFERENCES `beneficiaries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_bc_child` FOREIGN KEY (`child_id`)
+    REFERENCES `beneficiaries` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Who changed what, and when. `details` is a JSON list of [field, old value, new value].
+CREATE TABLE IF NOT EXISTS `activity_log` (
+  `id`             INT         NOT NULL AUTO_INCREMENT,
+  `user_id`        INT         DEFAULT NULL,
+  `username`       VARCHAR(50) NOT NULL,
+  `action`         VARCHAR(40) NOT NULL,
+  `beneficiary_id` INT         NOT NULL,
+  `details`        TEXT        DEFAULT NULL,
+  `created_at`     TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_log_user` (`user_id`),
+  KEY `fk_log_beneficiary` (`beneficiary_id`),
+  CONSTRAINT `fk_log_user` FOREIGN KEY (`user_id`)
+    REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_log_beneficiary` FOREIGN KEY (`beneficiary_id`)
+    REFERENCES `beneficiaries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

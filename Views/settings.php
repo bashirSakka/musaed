@@ -49,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     <?php genNav() ?>
     <div class="container mt-5">
         <h2><?= __('Settings') ?></h2>
-        <?php show_errors(); ?>
+        <?php show_messages(); ?>
         <ul class="nav nav-tabs" id="settingsTab" role="tablist">
             <li class="nav-item">
                 <a class="nav-link active" id="reasons-tab" data-bs-toggle="tab" href="#reasons"
@@ -155,6 +155,8 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                 <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
                     <input type="text" name="type_name" maxlength="255" class="form-control mb-2"
                         placeholder="<?= __('Support Name') ?>" required>
+                    <input type="text" name="type_unit" maxlength="50" class="form-control mb-2"
+                        placeholder="<?= __('Unit, e.g. $ or pack') ?>">
                     <textarea name="type_description" maxlength="255" class="form-control mb-2"
                         placeholder="<?= __('Description') ?>"></textarea>
                     <button class="btn btn-success" name="action" value="add_support">
@@ -166,6 +168,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                     <thead>
                         <tr>
                             <th> <?= __('Name') ?></th>
+                            <th><?= __('Unit') ?></th>
                             <th><?= __('Actions') ?></th>
                         </tr>
                     </thead>
@@ -175,6 +178,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                         foreach ($types as $t): ?>
                             <tr>
                                 <td><?= htmlspecialchars($t->getName()) ?></td>
+                                <td><?= htmlspecialchars($t->getUnit() ?? '-') ?></td>
 
                                 <td>
                                     <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
@@ -198,7 +202,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                             <form method="POST" action="#"><?= csrf_field() ?>
                                                 <div class="modal-header">
                                                     <h5 class="modal-title">
-                                                        <?= __('Edit Reason') ?>
+                                                        <?= __('Edit Support Type') ?>
                                                     </h5>
                                                     <button type="button" class="btn-close"
                                                         data-bs-dismiss="modal"></button>
@@ -207,6 +211,10 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                                     <input type="hidden" name="type_id" value="<?= $t->getId() ?>">
                                                     <input type="text" name="type_name" maxlength="255" class="form-control mb-2"
                                                         value="<?= htmlspecialchars($t->getName()) ?>" required>
+                                                    <input type="text" name="type_unit" maxlength="50" class="form-control"
+                                                        placeholder="<?= __('Unit, e.g. $ or pack') ?>"
+                                                        value="<?= htmlspecialchars($t->getUnit() ?? '') ?>">
+                                                    <div class="form-text mb-2"><?= __('Changing the unit also changes it on past records.') ?></div>
                                                     <?php
                                                     $info = $t->getDesc() ?? "";
 

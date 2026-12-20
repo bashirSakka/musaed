@@ -10,7 +10,8 @@ Musaed (مساعد, Arabic for "helper"; formerly Furqan) is a lightweight, fram
 - Record **support** given to beneficiaries (type, amount, date)
 - Maintain a list of **support reasons**
 - Filter and search beneficiaries by reason, support type, or date
-- Delete beneficiary support records
+- Correct or delete support records, archive beneficiaries, and restore either one
+- Link parents and children, see totals per support type, and see who changed what
 - Switch the UI language between Arabic (default, RTL) and English (LTR)
 
 ## Tech Stack
@@ -31,7 +32,9 @@ Furqan1/
 │   ├── BeneficiaryController.php   # CRUD for beneficiaries, pagination, name-dup check
 │   ├── SupportController.php       # Add/list support given to beneficiaries
 │   ├── ReasonController.php        # CRUD for support reasons
-│   ├── DeleteController.php        # Delete beneficiary/support records
+│   ├── DeleteController.php        # Archive/delete and restore
+│   ├── ChildController.php         # Parent/child links
+│   ├── ActivityController.php      # History of changes
 │   ├── FilteringController.php     # Filter beneficiaries by reason/support/date
 │   └── SearchController.php        # AJAX-style beneficiary name search
 ├── Model/
@@ -44,9 +47,11 @@ Furqan1/
 │   ├── settings.php
 │   ├── add_beneficiary.php
 │   ├── view_beneficiary.php
+│   ├── archive.php
 │   └── filtering.php
 ├── Components/
-│   └── navbar.php           # Bootstrap navbar, logo, settings link, language switch
+│   ├── navbar.php           # Bootstrap navbar, logo, archive and settings links, language switch
+│   └── form_parts.php       # Form fields shared by several pages
 ├── Config/
 │   ├── db.php                # PDO MySQL connection
 │   ├── lang.php               # Language selection / __() translator
@@ -68,6 +73,7 @@ Furqan1/
 | `/add_beneficiary` | `Views/add_beneficiary.php` |
 | `/view_beneficiary` | `Views/view_beneficiary.php` |
 | `/filtering` | `Views/filtering.php` |
+| `/archive` | `Views/archive.php` (archived people, with restore) |
 | `/login` | `Views/login.php` (the only page open without signing in) |
 | `/logout` | POST only; signs out |
 
@@ -79,10 +85,12 @@ Every route except `/login` requires a signed-in user (see `Config/auth.php`). `
 
 The app connects to a MySQL database via PDO, named `furqan` unless configured otherwise (see `Config/settings.php`). The full schema (keys, foreign keys) is in `database/schema.sql`. Tables:
 
-- `beneficiaries` — full name, phone, `child_in_kottab`, notes, reason reference
+- `beneficiaries` — full name (may repeat), phone, notes, reason reference, `deleted_at` when archived
+- `beneficiary_children` — parent/child links by id, or just the child's name when they have no record
 - `support_reason` — reasons support is given
-- `supports` — types of support
-- `beneficiary_supports` — links a beneficiary + support + reason + amount + date given
+- `supports` — types of support and the unit their amounts are counted in (set it in Settings)
+- `beneficiary_supports` — links a beneficiary + support + reason + amount + date given, `deleted_at` when deleted
+- `activity_log` — who added, changed, archived or restored what, and when
 - `users` — admin accounts (hashed passwords, failed-login lockout)
 
 ## Setup (XAMPP)
@@ -90,6 +98,7 @@ The app connects to a MySQL database via PDO, named `furqan` unless configured o
 1. Place the project in `htdocs` (already at `c:\xampp\htdocs\Furqan1`).
 2. Create an empty database: `mysql -u root -p -e "CREATE DATABASE furqan CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci"`. Load the tables: `mysql -u root -p furqan < database/schema.sql`, then optionally `mysql -u root -p furqan < database/seed.sql` for the default reasons and support types.
    - Already have a `furqan` database? Run `mysql -u root -p furqan < database/migrations/001_add_users.sql` instead to add the `users` table.
+   - Updating from a version that had `child_in_kottab`? Back up first (`mysqldump -u root -p furqan > backup.sql`), then run `mysql -u root -p furqan < database/migrations/002_data_flow.sql` once.
 3. Create the first admin account: `php bin/create_user.php admin` (asks for a password, at least 10 characters). Run it again with the same username to reset a password.
 4. Database credentials default to `root` with no password on `localhost`; override them with the `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` environment variables, or with `Config/config.local.php` (see below).
 5. Ensure `.htaccess`/mod_rewrite is enabled in Apache (`AllowOverride All`).

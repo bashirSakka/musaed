@@ -3,12 +3,14 @@
 class SupportRecord
 {
     public ?string $support_name = null; // filled by queries that join the supports table
+    public ?string $support_unit = null;
     private int $id;
     private int $beneficiary_id;
     private int $support_id;
     private ?int $reason_id; // empty once the reason has been deleted
     private ?float $amount;
     private string $date_given;
+    private ?string $deleted_at; // set when deleted; can be restored
 
     public function getId(): int
     {
@@ -38,5 +40,10 @@ class SupportRecord
     public function getDateGiven(): string
     {
         return $this->date_given;
+    }
+
+    public function isDeleted(): bool
+    {
+        return $this->deleted_at !== null;
     }
 }

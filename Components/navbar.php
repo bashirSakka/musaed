@@ -24,6 +24,11 @@ function genNav()
 
         <!-- Right-side buttons -->
         <div class="d-flex gap-2">
+            <!-- Archive -->
+            <a href="' . BASE_URL . '/archive" class="btn text-white btn-sm d-flex align-items-center"
+                title="' . htmlspecialchars(__('Archive')) . '" aria-label="' . htmlspecialchars(__('Archive')) . '">
+                <i class="bi bi-archive fs-5"></i>
+            </a>
             <!-- Settings -->
             <a href="' . BASE_URL . '/settings" class="d-flex align-items-center">
                 <button type="button" class="btn text-white btn-sm ">
