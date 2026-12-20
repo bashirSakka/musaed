@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../Config/errors.php';
 require_once __DIR__ . '/../Config/auth.php';
 start_secure_session();
 if (!current_user()) {
@@ -13,7 +14,7 @@ require_once BASE_PATH . '/Config/lang.php';
 
 $search = $_GET['search'] ?? '';
 
-if ($search === '') {
+if (!is_string($search) || $search === '') {
     exit;
 }
 

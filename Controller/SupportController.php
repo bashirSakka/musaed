@@ -3,25 +3,37 @@ include_once 'Model/Support.php';
 include_once 'Model/SupportRecord.php';
 
 
-function addSupportToBeneficiary()
+function addSupportToBeneficiary(Beneficiary $ben)
 {
+    $supportId = (int) ($_POST["support_id"] ?? 0);
+    $date = $_POST["date"] ?? '';
+    // Accept Arabic digits too
+    $amount = strtr(trim($_POST["amount"] ?? ''), [
+        '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+        '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٫' => '.',
+    ]);
 
-
-
+    $errors = [];
+    if (!findSupportById($supportId)) {
+        $errors[] = "Choose a support type.";
+    }
+    $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+    if (!$parsed || $parsed->format('Y-m-d') !== $date) {
+        $errors[] = "Enter a valid date.";
+    }
+    if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/D', $amount)) { // fits DECIMAL(10,2)
+        $errors[] = "Amount must be a number, such as 50 or 50.25.";
+    }
+    if ($errors) {
+        redirect_with_errors($errors, '/view_beneficiary?id=' . $ben->getId());
+    }
 
     $stmt = $GLOBALS["pdo"]->prepare("
     INSERT INTO beneficiary_supports
-    (beneficiary_id, support_id, reason_id,date_given, amount)
-    VALUES (?, ?, ?, ?,?)
+    (beneficiary_id, support_id, reason_id, date_given, amount)
+    VALUES (?, ?, ?, ?, ?)
 ");
-
-    $stmt->execute([
-        $_POST["b_id"],
-        $_POST["support_id"],
-        $_POST["r_id"],
-        $_POST["date"],
-        $_POST["amount"]
-    ]);
+    $stmt->execute([$ben->getId(), $supportId, $ben->getReasonId(), $date, $amount]);
 
     header("Location:" . $_SERVER['REQUEST_URI']);
     exit;
@@ -100,26 +112,32 @@ function getGivenSupports()
 // Add new support type
 function addSupport()
 {
-    $name = $_POST['type_name'] ?? '';
+    $name = trim($_POST['type_name'] ?? '');
     $description = $_POST['type_description'] ?? '';
-    if ($name) {
-        $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO supports (name, description) VALUES (:name, :description)");
-        $stmt->execute([':name' => $name, ':description' => $description]);
-        header("Location:" . BASE_URL . "/settings");
-        exit;
+    checkSettingName('supports', $name);
+    if (too_long($description)) {
+        redirect_with_errors(["Text is too long."], '/settings');
     }
+
+    $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO supports (name, description) VALUES (:name, :description)");
+    $stmt->execute([':name' => $name, ':description' => $description]);
+    header("Location:" . BASE_URL . "/settings");
+    exit;
 }
 
 // Update support type
 function updateSupport()
 {
+    $id = (int) ($_POST['type_id'] ?? 0);
+    $name = trim($_POST['type_name'] ?? '');
+    $description = $_POST['type_description'] ?? '';
+    checkSettingName('supports', $name, $id);
+    if (too_long($description)) {
+        redirect_with_errors(["Text is too long."], '/settings');
+    }
+
     $stmt = $GLOBALS["pdo"]->prepare("UPDATE supports SET name=:name, description=:description WHERE id=:id");
-    $stmt->execute([
-        ':id' => $_POST['type_id'],
-        ':name' => $_POST['type_name'],
-        ':description' => $_POST['type_description']
-    ]);
+    $stmt->execute([':id' => $id, ':name' => $name, ':description' => $description]);
     header("Location:" . BASE_URL . "/settings");
     exit;
-
 }

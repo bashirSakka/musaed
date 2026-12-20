@@ -58,8 +58,14 @@ function deleteReason()
 // Delete support type
 function deleteSupport()
 {
-    $stmt = $GLOBALS["pdo"]->prepare("DELETE FROM supports WHERE id=:id");
-    $stmt->execute([':id' => $_POST['id']]);
+    // Deleting a type would also delete every record of that support, so only unused types can go
+    $id = (int) ($_POST['id'] ?? 0);
+    $stmt = $GLOBALS["pdo"]->prepare("DELETE FROM supports WHERE id = ?
+        AND NOT EXISTS (SELECT 1 FROM beneficiary_supports WHERE support_id = ?)");
+    $stmt->execute([$id, $id]);
+    if ($stmt->rowCount() === 0 && findSupportById($id)) {
+        redirect_with_errors(["This support type has been given to beneficiaries, so it can't be deleted."], '/settings');
+    }
     header("Location:" . BASE_URL . "/settings");
     exit;
 }// Delete beneficiary

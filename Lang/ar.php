@@ -108,4 +108,13 @@ return [
     'Dec' => 'كانون الأول',
     'Demo sign-in' => 'بيانات الدخول التجريبية',
     'This is a read-only demo, so changes are not saved' => 'هذه نسخة تجريبية للعرض فقط، لذلك لا تُحفظ التغييرات',
+    'This child is already linked to another beneficiary.' => 'هذا الابن مرتبط بمستفيد آخر.',
+    'Choose a reason.' => 'اختر السبب.',
+    'Choose a support type.' => 'اختر نوع الدعم.',
+    'Enter a valid date.' => 'أدخل تاريخاً صحيحاً.',
+    'Amount must be a number, such as 50 or 50.25.' => 'يجب أن تكون الكمية رقماً، مثل 50 أو 50.25.',
+    'Text is too long.' => 'النص طويل جداً.',
+    'Name is required.' => 'الاسم مطلوب.',
+    'This support type has been given to beneficiaries, so it can\'t be deleted.' => 'تم تقديم هذا النوع من الدعم لمستفيدين، لذلك لا يمكن حذفه.',
+    'Something went wrong. Please try again later.' => 'حدث خطأ ما. حاول مرة أخرى لاحقاً.',
 ];

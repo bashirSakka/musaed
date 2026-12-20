@@ -5,5 +5,7 @@ return [
     'DB_NAME' => 'CHANGE_ME',
     'DB_USER' => 'CHANGE_ME',
     'DB_PASS' => 'CHANGE_ME',
-    'DEMO_MODE' => true, // read-only; use only with the made-up data in database/demo.sql
+    // true: read-only public demo, only with the made-up data in database/demo.sql
+    // false: normal use with real data
+    'DEMO_MODE' => true,
 ];

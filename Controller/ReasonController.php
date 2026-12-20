@@ -4,24 +4,38 @@ include_once __DIR__ . '/../Model/Reason.php';
 // Add new reason
 function addReason()
 {
-    $name = $_POST['reason_name'] ?? '';
+    $name = trim($_POST['reason_name'] ?? '');
+    checkSettingName('support_reason', $name);
 
-    if ($name) {
-        $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO support_reason (name) VALUES (:name)");
-        $stmt->execute([':name' => $name]);
-        header("Location:" . BASE_URL . "/settings");
-        exit;
+    $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO support_reason (name) VALUES (:name)");
+    $stmt->execute([':name' => $name]);
+    header("Location:" . BASE_URL . "/settings");
+    exit;
+}
+
+// Names of reasons and support types must be filled in and unique
+function checkSettingName(string $table, string $name, int $exceptId = 0): void
+{
+    if ($name === '') {
+        redirect_with_errors(["Name is required."], '/settings');
+    }
+    if (too_long($name)) {
+        redirect_with_errors(["Text is too long."], '/settings');
+    }
+    if (value_taken($table, 'name', $name, $exceptId)) {
+        redirect_with_errors(["This name already exists."], '/settings');
     }
 }
 
 // Update reason
 function updateReason()
 {
+    $id = (int) ($_POST['reason_id'] ?? 0);
+    $name = trim($_POST['reason_name'] ?? '');
+    checkSettingName('support_reason', $name, $id);
+
     $stmt = $GLOBALS["pdo"]->prepare("UPDATE support_reason SET name=:name WHERE id=:id");
-    $stmt->execute([
-        ':id' => $_POST['reason_id'],
-        ':name' => $_POST['reason_name'],
-    ]);
+    $stmt->execute([':id' => $id, ':name' => $name]);
     header("Location:" . BASE_URL . "/settings");
     exit;
 }

@@ -111,4 +111,13 @@ return [
     'Dec' => 'Dec',
     'Demo sign-in' => 'Demo sign-in',
     'This is a read-only demo, so changes are not saved' => 'This is a read-only demo, so changes are not saved',
+    'This child is already linked to another beneficiary.' => 'This child is already linked to another beneficiary.',
+    'Choose a reason.' => 'Choose a reason.',
+    'Choose a support type.' => 'Choose a support type.',
+    'Enter a valid date.' => 'Enter a valid date.',
+    'Amount must be a number, such as 50 or 50.25.' => 'Amount must be a number, such as 50 or 50.25.',
+    'Text is too long.' => 'Text is too long.',
+    'Name is required.' => 'Name is required.',
+    'This support type has been given to beneficiaries, so it can\'t be deleted.' => 'This support type has been given to beneficiaries, so it can\'t be deleted.',
+    'Something went wrong. Please try again later.' => 'Something went wrong. Please try again later.',
 ];

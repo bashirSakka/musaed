@@ -6,8 +6,8 @@ class SupportRecord
     private int $id;
     private int $beneficiary_id;
     private int $support_id;
-    private int $reason_id;
-    private float $amount;
+    private ?int $reason_id; // empty once the reason has been deleted
+    private ?float $amount;
     private string $date_given;
 
     public function getId(): int
@@ -25,12 +25,12 @@ class SupportRecord
         return $this->support_id;
     }
 
-    public function getReasonId(): int
+    public function getReasonId(): ?int
     {
         return $this->reason_id;
     }
 
-    public function getAmount(): float
+    public function getAmount(): ?float
     {
         return $this->amount;
     }

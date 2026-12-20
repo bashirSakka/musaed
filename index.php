@@ -1,4 +1,5 @@
 <?php
+require_once 'Config/errors.php';
 require_once 'Config/auth.php';
 start_secure_session();
 
@@ -42,7 +43,7 @@ require_login();
 
 // Every form that changes data must carry this session's CSRF token
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valid()) {
-    http_response_code(419);
+    http_response_code(403);
     $back = safe_redirect_target(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
     echo '<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">'
         . htmlspecialchars(__('Session expired, please try again'))

@@ -3,15 +3,9 @@
 -- rewritten as plain CREATE TABLE statements. Structure only; no beneficiary data.
 -- Works on MySQL 8+ and MariaDB 10.4+.
 --
--- Usage:
---   mysql -u root -p < database/schema.sql
+-- Usage: create an empty utf8mb4 database (any name), then load this file into it:
+--   mysql -u root -p furqan < database/schema.sql
 --   mysql -u root -p furqan < database/seed.sql   (optional lookup values)
-
-CREATE DATABASE IF NOT EXISTS `furqan`
-  DEFAULT CHARACTER SET utf8mb4
-  COLLATE utf8mb4_general_ci;
-
-USE `furqan`;
 
 SET NAMES utf8mb4;
 

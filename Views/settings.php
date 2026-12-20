@@ -34,6 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= __('Settings') ?> · <?= APP_NAME ?></title>
     <!-- Bootstrap CSS -->
     <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -48,6 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     <?php genNav() ?>
     <div class="container mt-5">
         <h2><?= __('Settings') ?></h2>
+        <?php show_errors(); ?>
         <ul class="nav nav-tabs" id="settingsTab" role="tablist">
             <li class="nav-item">
                 <a class="nav-link active" id="reasons-tab" data-bs-toggle="tab" href="#reasons"
@@ -64,7 +66,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             <div class="tab-pane fade show active" id="reasons" role="tabpanel">
                 <h4><?= __('Add New Reason') ?></h4>
                 <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <input type="text" name="reason_name" class="form-control mb-2"
+                    <input type="text" name="reason_name" maxlength="255" class="form-control mb-2"
                         placeholder=" <?= __('Reason Name') ?>" required>
 
                     <button class="btn btn-success" name="action" value="add_reason"> <?= __('Add Reason') ?></button>
@@ -119,7 +121,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                                     </div>
                                                     <div class="modal-body">
                                                         <input type="hidden" name="reason_id" value="<?= $r->getId() ?>">
-                                                        <input type="text" name="reason_name" class="form-control mb-2"
+                                                        <input type="text" name="reason_name" maxlength="255" class="form-control mb-2"
                                                             value="<?= htmlspecialchars($r->getName()) ?>" required>
 
                                                     </div>
@@ -151,9 +153,9 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             <div class="tab-pane fade" id="types" role="tabpanel">
                 <h4><?= __('Add New Support Type') ?></h4>
                 <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <input type="text" name="type_name" class="form-control mb-2"
+                    <input type="text" name="type_name" maxlength="255" class="form-control mb-2"
                         placeholder="<?= __('Support Name') ?>" required>
-                    <textarea name="type_description" class="form-control mb-2"
+                    <textarea name="type_description" maxlength="255" class="form-control mb-2"
                         placeholder="<?= __('Description') ?>"></textarea>
                     <button class="btn btn-success" name="action" value="add_support">
                         <?= __('Add Type') ?> </button>
@@ -203,14 +205,14 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                                 </div>
                                                 <div class="modal-body">
                                                     <input type="hidden" name="type_id" value="<?= $t->getId() ?>">
-                                                    <input type="text" name="type_name" class="form-control mb-2"
+                                                    <input type="text" name="type_name" maxlength="255" class="form-control mb-2"
                                                         value="<?= htmlspecialchars($t->getName()) ?>" required>
                                                     <?php
                                                     $info = $t->getDesc() ?? "";
 
                                                     ?>
 
-                                                    <textarea name="type_description" class="form-control mb-2"
+                                                    <textarea name="type_description" maxlength="255" class="form-control mb-2"
                                                         placeholder="<?= __('Description') ?>"><?= htmlspecialchars($info) ?></textarea>
 
                                                 </div>

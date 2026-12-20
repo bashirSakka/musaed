@@ -1,4 +1,6 @@
 <?php
+// Every filter is a single value; ignore lists such as ?search[]=x
+$_GET = array_filter($_GET, 'is_string');
 
 if (isset($_GET["filter-out"])) {
     $filters = [

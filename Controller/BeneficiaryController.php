@@ -26,24 +26,16 @@ function queryWithPage($page)
     $query['page'] = $page;
     return '?' . http_build_query($query);
 }
-function checkNameExists(string $name): ?string
+function checkNameExists(string $name, int $exceptId = 0): ?string
 {
-    $sql = "SELECT COUNT(*) FROM beneficiaries WHERE full_name = :name";
-    $stmt = $GLOBALS["pdo"]->prepare($sql);
-    $stmt->execute(['name' => $name]);
-
-    if ($stmt->fetchColumn() > 0) {
-        return "This name already exists.";
-    }
-
-    return null; // no warning
+    return value_taken('beneficiaries', 'full_name', $name, $exceptId) ? "This name already exists." : null;
 }
 function addBeneficiaries()
 {
     // 1. Sanitize inputs
     $fullName = trim($_POST['full_name']);
     $phone = trim($_POST['phone'] ?? '');
-    $reasonId = (int) $_POST['reason_id'];
+    $reasonId = (int) ($_POST['reason_id'] ?? 0);
     $sonInKottab = isset($_POST['son_in_kottab']) ? 1 : 0;
     $sonName = $sonInKottab ? trim($_POST['son_name']) : null;
     $personalNotes = trim($_POST['personal_notes'] ?? '');
@@ -61,11 +53,19 @@ function addBeneficiaries()
     if ($sonInKottab && $sonName === '') {
         $errors[] = "Son name is required if son is in kottab.";
     }
+    if ($sonName && value_taken('beneficiaries', 'child_in_kottab', $sonName)) {
+        $errors[] = "This child is already linked to another beneficiary.";
+    }
+    if (!findReasonById($reasonId)) {
+        $errors[] = "Choose a reason.";
+    }
+
+    if (too_long($fullName) || too_long($phone, 50) || too_long($sonName ?? '') || too_long($personalNotes, 5000)) {
+        $errors[] = "Text is too long.";
+    }
 
     if (!empty($errors)) {
-        $_SESSION['errors'] = $errors;
-        header("Location:" . BASE_URL . "/add_beneficiary");
-        exit;
+        redirect_with_errors($errors, '/add_beneficiary');
     }
 
     // 3. Insert into database
@@ -99,7 +99,26 @@ function updateBeneficiary()
     $fullName = trim($_POST['full_name']);
     $phone = trim($_POST['phone']);
     $child = trim($_POST['child_in_kottab']);
-    $reasonId = (int) $_POST['reason_id'];
+    $reasonId = (int) ($_POST['reason_id'] ?? 0);
+
+    $errors = [];
+    if ($fullName === '') {
+        $errors[] = "Full name is required.";
+    } elseif ($warning = checkNameExists($fullName, $id)) {
+        $errors[] = $warning;
+    }
+    if ($child !== '' && value_taken('beneficiaries', 'child_in_kottab', $child, $id)) {
+        $errors[] = "This child is already linked to another beneficiary.";
+    }
+    if (!findReasonById($reasonId)) {
+        $errors[] = "Choose a reason.";
+    }
+    if (too_long($fullName) || too_long($phone, 50) || too_long($child)) {
+        $errors[] = "Text is too long.";
+    }
+    if ($errors) {
+        redirect_with_errors($errors, '/view_beneficiary?id=' . $id);
+    }
 
     $stmt = $GLOBALS["pdo"]->prepare("
 UPDATE beneficiaries

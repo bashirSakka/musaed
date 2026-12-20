@@ -8,7 +8,6 @@ if (!$ben) {
     http_response_code(404);
     exit('<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">404 &middot; <a href="' . BASE_URL . '/">' . htmlspecialchars(__('Dashboard')) . '</a></p>');
 }
-$r_id = $ben->getReasonId();
 
 if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -17,7 +16,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             updateBeneficiary();
             break;
         case 'add_support':
-            addSupportToBeneficiary();
+            addSupportToBeneficiary($ben);
             break;
         case 'delete_beneficiary_support':
             deleteBeneficiarySupport();
@@ -70,6 +69,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     <?php genNav(); ?>
 
     <div class="container mt-4">
+        <?php show_errors(); ?>
         <div class="card shadow-sm mb-4">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-start">
@@ -81,11 +81,13 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                         </p>
                     </div>
                     <div class="text-end">
+                        <?php if ($ben->getPhone()): ?>
                         <a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $ben->getPhone()) ?>" target="_blank"
                             class="btn btn-sm btn-outline-success">
                             <span class="fw-bold me-1"><?= htmlspecialchars($ben->getPhone()) ?></span>
                             <i class="bi bi-whatsapp"></i>
                         </a>
+                        <?php endif; ?>
                     </div>
                 </div>
 
@@ -220,12 +222,10 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                     <div class="mb-3">
                         <label class="form-label"><?= __('Amount') ?></label>
                         <div class="input-group">
-                            <input type="text" name="amount" class="form-control" required>
+                            <input type="text" name="amount" class="form-control" inputmode="decimal" required>
                         </div>
                     </div>
                 </div>
-                <input type="hidden" name="b_id" value="<?= $b_id ?>">
-                <input type="hidden" name="r_id" value="<?= $r_id ?>">
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
                     <button type="submit" name="action" value="add_support"
@@ -247,25 +247,28 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
                     <div class="mb-3">
                         <label class="form-label"><?= __('Full Name') ?></label>
-                        <input type="text" name="full_name" class="form-control"
+                        <input type="text" name="full_name" maxlength="255" class="form-control"
                             value="<?= htmlspecialchars($ben->getFullName()) ?>" required>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label"><?= __('Phone') ?></label>
-                        <input type="text" name="phone" class="form-control"
-                            value="<?= htmlspecialchars($ben->getPhone()) ?>">
+                        <input type="text" name="phone" maxlength="50" class="form-control"
+                            value="<?= htmlspecialchars($ben->getPhone() ?? '') ?>">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label"><?= __('Child in Kottab') ?></label>
-                        <input type="text" name="child_in_kottab" class="form-control"
-                            value="<?= htmlspecialchars($ben->getChildInKottab()) ?>">
+                        <input type="text" name="child_in_kottab" maxlength="255" class="form-control"
+                            value="<?= htmlspecialchars($ben->getChildInKottab() ?? '') ?>">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label"><?= __('Reason') ?></label>
                         <select name="reason_id" class="form-select" required>
+                            <?php if (!$ben->getReasonId()): ?>
+                                <option value="" selected disabled>-</option>
+                            <?php endif; ?>
                             <?php foreach (getAllReasons() as $r): ?>
                                 <option value="<?= $r->getId() ?>" <?= $r->getId() == $ben->getReasonId() ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($r->getName()) ?>
