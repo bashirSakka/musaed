@@ -48,6 +48,13 @@ if (isset($_POST["submit_btn"])) {
                     </div>
 
                     <div class="card-body">
+                        <?php foreach ($_SESSION['errors'] ?? [] as $err): ?>
+                            <div class="alert alert-danger py-2"><?= htmlspecialchars(__($err)) ?></div>
+                        <?php endforeach; ?>
+                        <?php if (!empty($_SESSION['success'])): ?>
+                            <div class="alert alert-success py-2"><?= htmlspecialchars(__($_SESSION['success'])) ?></div>
+                        <?php endif; ?>
+                        <?php unset($_SESSION['errors'], $_SESSION['success']); ?>
                         <form method="POST"><?= csrf_field() ?>
 
                             <!-- Full Name -->

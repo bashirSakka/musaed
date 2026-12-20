@@ -36,6 +36,13 @@ function getSupports()
 
 
 
+// e.g. "05 Mar 2026" in English, "05 آذار 2026" in Arabic
+function formatDateGiven(string $date): string
+{
+    $ts = strtotime($date);
+    return date('d', $ts) . ' ' . __(date('M', $ts)) . ' ' . date('Y', $ts);
+}
+
 function getBeneficiarySupports($id)
 {
     // 1. Get everything in ONE query using JOIN
@@ -60,7 +67,7 @@ function getBeneficiarySupports($id)
         $supports[$year][] = [
             'id' => $row->getId(),
             'type' => $row->support_name, // Populated by the JOIN
-            'date' => date('d M Y', strtotime($row->getDateGiven())),
+            'date' => formatDateGiven($row->getDateGiven()),
             'amount' => $row->getAmount()
         ];
     }

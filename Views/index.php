@@ -14,7 +14,7 @@ $beneficiaries = getBeneficiaries($page);
 
 <head>
     <meta charset="UTF-8">
-    <title>Admin Dashboard</title>
+    <title><?= __('Dashboard') ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->
@@ -148,12 +148,12 @@ $beneficiaries = getBeneficiaries($page);
                     ?>
                     <!-- Next -->
                     <li class="page-item <?= $page >= totalPages() ? 'disabled' : '' ?>">
-                        <a class="page-link" href="<?= htmlspecialchars(queryWithPage($page + 1)) ?>">Next</a>
+                        <a class="page-link" href="<?= htmlspecialchars(queryWithPage($page + 1)) ?>"><?= __('next') ?></a>
                     </li>
 
                     <!-- Previous -->
                     <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                        <a class="page-link" href="<?= htmlspecialchars(queryWithPage($page - 1)) ?>">Previous</a>
+                        <a class="page-link" href="<?= htmlspecialchars(queryWithPage($page - 1)) ?>"><?= __('previous') ?></a>
                     </li>
 
 

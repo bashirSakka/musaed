@@ -14,7 +14,7 @@ if (isset($_GET["filter-out"])) {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= $lang ?>" dir="<?= $lang === 'en' ? 'ltr' : 'rtl' ?>">
 
 <head>
     <meta charset="UTF-8">
@@ -26,7 +26,7 @@ if (isset($_GET["filter-out"])) {
     <!-- Bootstrap Icons -->
     <link href="node_modules\bootstrap-icons\font\bootstrap-icons.min.css" rel="stylesheet">
 
-    <title>Document</title>
+    <title><?= __('Filters') ?></title>
 </head>
 
 <body>
@@ -144,7 +144,7 @@ if (isset($_GET["filter-out"])) {
                                                 </td>
                                             <?php else: ?>
                                                 <td class="text-muted">
-                                                    N/A
+                                                    <?= __('N/A') ?>
                                                 </td>
                                             <?php endif ?>
 

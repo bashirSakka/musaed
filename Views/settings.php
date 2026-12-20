@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
-    <title>Admin Settings</title>
+    <title><?= __('Settings') ?></title>
     <!-- Bootstrap CSS -->
     <link href="node_modules\bootstrap\dist\css\bootstrap.min.css" rel="stylesheet">
 
@@ -99,7 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                         <input type="hidden" name="action" value="delete_reason">
                                         <input type="hidden" name="id" value="<?= $r->getId() ?>">
                                         <button type="submit" class="btn btn-sm btn-danger"
-                                            onclick="return confirm('Are you sure?')">
+                                            onclick="return confirm(<?= __js('Are you sure?') ?>)">
                                             <?= __('Delete') ?>
                                         </button>
                                     </form>
@@ -184,7 +184,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                         <input type="hidden" name="id" value="<?= $t->getId() ?>">
 
                                         <button type="submit" name="action" value="delete_support"
-                                            class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                                            class="btn btn-sm btn-danger" onclick="return confirm(<?= __js('Are you sure?') ?>)">
                                             <?= __('Delete') ?>
                                         </button>
                                     </form>

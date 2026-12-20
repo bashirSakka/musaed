@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
-    <title>Beneficiary Details - <?= htmlspecialchars($ben->getFullName()) ?></title>
+    <title><?= __('Beneficiary Details') ?> - <?= htmlspecialchars($ben->getFullName()) ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -136,7 +136,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                             <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
 
                             <button type="submit" class="btn btn-sm btn-danger"
-                                onclick="return confirm('Are you sure?')">
+                                onclick="return confirm(<?= __js('Are you sure?') ?>)">
 
                                 <i class="bi bi-trash3"></i><?= __('Delete') ?>
 
@@ -158,7 +158,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             foreach ($supports as $year => $yearSupports): ?>
                 <div class="support-year d-flex align-items-center justify-content-between">
                     <span><i class="bi bi-calendar3 me-2 ms-2"></i><?= (int) $year ?></span>
-                    <form method="post" onsubmit="return confirm('Delete all records for <?= (int) $year ?>?')"><?= csrf_field() ?>
+                    <form method="post" onsubmit="return confirm(<?= __js('Delete all records for %d?', (int) $year) ?>)"><?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete_yearly_support">
                         <input type="hidden" name="year" value="<?= htmlspecialchars($year) ?>">
                         <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
@@ -178,7 +178,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                     </div>
                                 </div>
                                 <div class="card-footer bg-transparent border-0 d-flex justify-content-end gap-2">
-                                    <form method="post" onsubmit="return confirm('Delete this support entry?')"><?= csrf_field() ?>
+                                    <form method="post" onsubmit="return confirm(<?= __js('Delete this support entry?') ?>)"><?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete_beneficiary_support">
                                         <input type="hidden" name="type" value="<?= (int) $s["id"] ?>">
                                         <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
@@ -192,7 +192,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                 </div>
             <?php endforeach;
         else: ?>
-            <div class="alert alert-info mt-4">No support data found for this beneficiary.</div>
+            <div class="alert alert-info mt-4"><?= __('No support data found for this beneficiary.') ?></div>
         <?php endif; ?>
     </div>
     <div class="modal fade" id="addSupportModal" tabindex="-1" aria-hidden="true">

@@ -33,7 +33,7 @@ function checkNameExists(string $name): ?string
     $stmt->execute(['name' => $name]);
 
     if ($stmt->fetchColumn() > 0) {
-        return "⚠️ This name already exists.";
+        return "This name already exists.";
     }
 
     return null; // no warning
@@ -54,10 +54,9 @@ function addBeneficiaries()
     if ($fullName === '') {
         $errors[] = "Full name is required.";
     }
-    $warning = checkNameExists($fullName);
+    $warning = $fullName !== '' ? checkNameExists($fullName) : null;
     if ($warning) {
-        echo $warning;
-        exit;
+        $errors[] = $warning;
     }
     if ($sonInKottab && $sonName === '') {
         $errors[] = "Son name is required if son is in kottab.";

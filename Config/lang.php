@@ -15,3 +15,11 @@ function __($key)
     global $translations;
     return $translations[$key] ?? $key;
 }
+
+// Translated text as a JavaScript string literal, safe inside an HTML attribute,
+// Use it as the argument of confirm(...) in an onclick or onsubmit attribute.
+function __js(string $key, ...$args): string
+{
+    $text = $args ? sprintf(__($key), ...$args) : __($key);
+    return htmlspecialchars(json_encode($text, JSON_UNESCAPED_UNICODE), ENT_QUOTES);
+}

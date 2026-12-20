@@ -8,6 +8,7 @@ if (!current_user()) {
 $pdo = require '../Config/db.php';
 require_once BASE_PATH . '/Controller\BeneficiaryController.php';
 require_once BASE_PATH . '/Controller\ReasonController.php';
+require_once BASE_PATH . '/Config/lang.php';
 
 
 $search = $_GET['search'] ?? '';
@@ -28,7 +29,7 @@ $stmt->execute(["%$search%"]);
 $beneficiaries = $stmt->fetchAll(PDO::FETCH_OBJ);
 
 if (!$beneficiaries) {
-    echo '<p class="text-muted">No results found</p>';
+    echo '<p class="text-muted">' . htmlspecialchars(__('No beneficiaries found')) . '</p>';
     exit;
 }
 
@@ -43,7 +44,7 @@ foreach ($beneficiaries as $b):
 
                 <?php if (!empty($b->child_in_kottab)): ?>
                     <p class="text-muted mb-2">
-                        Child name:
+                        <?= __('child name') ?>:
                         <span class="badge bg-danger">
                             <?= htmlspecialchars($b->child_in_kottab) ?>
                         </span>
@@ -67,7 +68,7 @@ foreach ($beneficiaries as $b):
 
             <div class="card-footer bg-white border-0">
                 <a href="<?= BASE_URL ?>/view_beneficiary?id=<?= (int) $b->id ?>" class="btn btn-sm btn-outline-primary w-100">
-                    View Details
+                    <?= __('View Details') ?>
                 </a>
             </div>
         </div>
