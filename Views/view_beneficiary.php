@@ -1,13 +1,13 @@
 <?php
 
 
-$b_id = $_GET["id"] ?? null;
+$b_id = (int) ($_GET["id"] ?? 0);
 
-if (!$b_id) {
-    die("Beneficiary ID is required.");
+$ben = $b_id > 0 ? findBeneficiaryById($b_id) : false;
+if (!$ben) {
+    http_response_code(404);
+    exit('<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">404 &middot; <a href="' . BASE_URL . '/">' . htmlspecialchars(__('Dashboard')) . '</a></p>');
 }
-
-$ben = findBeneficiaryById($b_id);
 $r_id = $ben->getReasonId();
 
 if ($_SERVER["REQUEST_METHOD"] === 'POST') {
@@ -77,7 +77,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                         <h4 class="fw-bold mb-1"><?= htmlspecialchars($ben->getFullName()) ?></h4>
                         <p class="text-primary mb-2">
                             <i class="bi bi-info-circle me-1"></i>
-                            <?= findReasonById($ben->getReasonId())->getName() ?>
+                            <?= htmlspecialchars(reasonName($ben->getReasonId()) ?? __('N/A')) ?>
                         </p>
                     </div>
                     <div class="text-end">
@@ -101,7 +101,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                     <?= htmlspecialchars($ben->getChildInKottab()) ?>
                                 </span>
                             <?php else: ?>
-                                <a href="view_beneficiary.php?id=<?= $exists["child_id"] ?>"
+                                <a href="<?= BASE_URL ?>/view_beneficiary?id=<?= (int) $exists["child_id"] ?>"
                                     class="badge bg-danger text-decoration-none">
                                     <?= htmlspecialchars($ben->getChildInKottab()) ?>
                                 </a>
@@ -133,7 +133,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 
 
-                            <input type="hidden" name="beneficiary_id" value="<?= $_GET["id"] ?>">
+                            <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
 
                             <button type="submit" class="btn btn-sm btn-danger"
                                 onclick="return confirm('Are you sure?')">
@@ -157,7 +157,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
         if (!empty($supports)):
             foreach ($supports as $year => $yearSupports): ?>
                 <div class="support-year d-flex align-items-center justify-content-between">
-                    <span><i class="bi bi-calendar3 me-2 ms-2"></i><?= $year ?></span>
+                    <span><i class="bi bi-calendar3 me-2 ms-2"></i><?= (int) $year ?></span>
                     <form method="post" onsubmit="return confirm('Delete all records for <?= (int) $year ?>?')"><?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete_yearly_support">
                         <input type="hidden" name="year" value="<?= htmlspecialchars($year) ?>">
@@ -173,14 +173,14 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                 <div class="card-body">
                                     <h6 class="fw-bold text-dark"><?= htmlspecialchars($s['type']) ?></h6>
                                     <div class="small text-muted">
-                                        <div class="mb-1"><i class="bi bi-clock me-1"></i> <?= $s['date'] ?></div>
-                                        <div><i class="bi bi-cash-stack me-1"></i> <?= $s['amount'] ?></div>
+                                        <div class="mb-1"><i class="bi bi-clock me-1"></i> <?= htmlspecialchars($s['date']) ?></div>
+                                        <div><i class="bi bi-cash-stack me-1"></i> <?= htmlspecialchars((string) $s['amount']) ?></div>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-transparent border-0 d-flex justify-content-end gap-2">
                                     <form method="post" onsubmit="return confirm('Delete this support entry?')"><?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete_beneficiary_support">
-                                        <input type="hidden" name="type" value="<?= $s["id"] ?>">
+                                        <input type="hidden" name="type" value="<?= (int) $s["id"] ?>">
                                         <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
                                         <button type="submit" class="btn btn-sm btn-outline-danger"><i
                                                 class="bi bi-trash"></i></button>

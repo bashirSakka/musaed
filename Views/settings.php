@@ -211,7 +211,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                                     ?>
 
                                                     <textarea name="type_description" class="form-control mb-2"
-                                                        placeholder="<?= __('Description') ?>"><?= $info ?></textarea>
+                                                        placeholder="<?= __('Description') ?>"><?= htmlspecialchars($info) ?></textarea>
 
                                                 </div>
                                                 <div class="modal-footer">

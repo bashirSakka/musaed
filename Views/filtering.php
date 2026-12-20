@@ -52,7 +52,7 @@ if (isset($_GET["filter-out"])) {
                                     <option value=""><?= __('All') ?></option>
                                     <?php $reasons = getAllReasons();
                                     foreach ($reasons as $r): ?>
-                                        <option value="<?= $r->getId() ?>"><?= $r->getName() ?></option>
+                                        <option value="<?= $r->getId() ?>" <?= ($_GET['reason_id'] ?? '') == $r->getId() ? 'selected' : '' ?>><?= htmlspecialchars($r->getName()) ?></option>
                                     <?php endforeach ?>
                                 </select>
                             </div>
@@ -64,7 +64,7 @@ if (isset($_GET["filter-out"])) {
                                     <option value=""><?= __('All') ?></option>
                                     <?php $supports = getSupports();
                                     foreach ($supports as $s): ?>
-                                        <option value="<?= $s->getId() ?>"><?= $s->getName() ?></option>
+                                        <option value="<?= $s->getId() ?>" <?= ($_GET['support_id'] ?? '') == $s->getId() ? 'selected' : '' ?>><?= htmlspecialchars($s->getName()) ?></option>
                                     <?php endforeach ?>
                                 </select>
                             </div>
@@ -127,7 +127,7 @@ if (isset($_GET["filter-out"])) {
                                 <?php foreach ($beneficiaries as $index => $b): ?>
                                     <?php if ($b): ?>
                                         <tr style="cursor:pointer"
-                                            onclick="window.location='view_beneficiary.php?id=<?= $b->getId() ?>'">
+                                            onclick="window.location='<?= BASE_URL ?>/view_beneficiary?id=<?= $b->getId() ?>'">
 
                                             <!-- Index -->
                                             <td><?= $index + 1 ?></td>
@@ -163,7 +163,7 @@ if (isset($_GET["filter-out"])) {
                                             <!-- Child In Kottab -->
                                             <?php if ($b->getChildInKottab()): ?>
                                                 <td class="text-muted">
-                                                    <?= $b->getChildInKottab() ?>
+                                                    <?= htmlspecialchars($b->getChildInKottab()) ?>
                                                 </td>
                                             <?php else: ?>
                                                 <td class="text-muted">
@@ -180,7 +180,7 @@ if (isset($_GET["filter-out"])) {
                                                     <?php foreach ($supports as $year => $support): ?>
                                                         <?php foreach ($support as $s): ?>
                                                             <span class="badge bg-success">
-                                                                <?= $s["type"] ?>
+                                                                <?= htmlspecialchars($s["type"]) ?>
                                                             </span>
                                                         <?php endforeach; ?>
                                                     <?php endforeach; ?>

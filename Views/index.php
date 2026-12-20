@@ -9,7 +9,7 @@
 
 <?php $page = isset($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
 
-$beneficiaries = getBeneficiaries($_GET["page"] ?? 1);
+$beneficiaries = getBeneficiaries($page);
 ?>
 
 <head>
@@ -110,18 +110,18 @@ $beneficiaries = getBeneficiaries($_GET["page"] ?? 1);
                     <div class="col-lg-4 col-md-6">
                         <div class="card card-hover shadow-sm h-100">
                             <div class="card-body">
-                                <h5 class="fw-bold mb-2"><?= $b->getFullName() ?></h5>
+                                <h5 class="fw-bold mb-2"><?= htmlspecialchars($b->getFullName()) ?></h5>
                                 <?php if ($b->getChildInKottab() != null): ?>
                                     <h5 class="text-muted mb-2"><?= __('child name') ?>: <span
-                                            class="badge bg-danger"><?= $b->getChildInKottab() ?></span>
+                                            class="badge bg-danger"><?= htmlspecialchars($b->getChildInKottab()) ?></span>
                                     </h5>
                                 <?php endif ?>
-                                <p class="text-muted mb-2"><?= $b->getReasonId() ? htmlspecialchars(findReasonById($b->getReasonId())->getName()) : '-'
+                                <p class="text-muted mb-2"><?= $b->getReasonId() ? htmlspecialchars(reasonName($b->getReasonId()) ?? '-') : '-'
                                     ?></p>
                                 <p class="text-muted mb-2"><?= htmlspecialchars($b->getCreatedAt()) ?></p>
                                 <?php if ($b->getNotes() != null): ?>
                                     <p class="badge bg-success  mt-2">
-                                        <?= $b->getNotes() ?>
+                                        <?= htmlspecialchars($b->getNotes()) ?>
                                     </p>
                                 <?php endif ?>
 
@@ -148,12 +148,12 @@ $beneficiaries = getBeneficiaries($_GET["page"] ?? 1);
                     ?>
                     <!-- Next -->
                     <li class="page-item <?= $page >= totalPages() ? 'disabled' : '' ?>">
-                        <a class="page-link" href="<?= queryWithPage($page + 1) ?>">Next</a>
+                        <a class="page-link" href="<?= htmlspecialchars(queryWithPage($page + 1)) ?>">Next</a>
                     </li>
 
                     <!-- Previous -->
                     <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                        <a class="page-link" href="<?= queryWithPage($page - 1) ?>">Previous</a>
+                        <a class="page-link" href="<?= htmlspecialchars(queryWithPage($page - 1)) ?>">Previous</a>
                     </li>
 
 

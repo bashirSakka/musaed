@@ -51,7 +51,7 @@ foreach ($beneficiaries as $b):
                 <?php endif; ?>
 
                 <p class="text-muted mb-2">
-                    <?= htmlspecialchars(findReasonById($b->reason_id)->getName()) ?>
+                    <?= htmlspecialchars(reasonName($b->reason_id) ?? '-') ?>
                 </p>
 
                 <p class="text-muted mb-2">

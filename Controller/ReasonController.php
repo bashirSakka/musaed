@@ -38,6 +38,16 @@ function findReasonById($id)
 }
 
 
+// Name of a reason, or null if it is empty or has been deleted
+function reasonName($id): ?string
+{
+    if (!$id) {
+        return null;
+    }
+    $reason = findReasonById($id);
+    return $reason ? $reason->getName() : null;
+}
+
 function getAllReasons()
 {
     return $reasons = $GLOBALS["pdo"]->query("SELECT * FROM support_reason ")->fetchAll(PDO::FETCH_CLASS, "Reason");
