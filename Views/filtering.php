@@ -21,10 +21,10 @@ if (isset($_GET["filter-out"])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Bootstrap CSS -->
-    <link href="node_modules\bootstrap\dist\css\bootstrap.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="node_modules\bootstrap-icons\font\bootstrap-icons.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <title><?= __('Filters') ?></title>
 </head>
@@ -202,7 +202,7 @@ if (isset($_GET["filter-out"])) {
             </div>
         </div>
     </div>
-    <script src="../Assets/js/index.js"></script>
+    <script src="Assets/js/index.js"></script>
 </body>
 
 </html>

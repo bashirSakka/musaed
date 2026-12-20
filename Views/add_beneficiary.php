@@ -16,10 +16,10 @@ if (isset($_POST["submit_btn"])) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->
-    <link href="node_modules\bootstrap\dist\css\bootstrap.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="node_modules\bootstrap-icons\font\bootstrap-icons.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <style>
         body {
@@ -129,8 +129,8 @@ if (isset($_POST["submit_btn"])) {
     </div>
 
     <!-- Bootstrap JS -->
-    <script src="Assets/Js/index.js"></script>
-    <script src="node_modules\bootstrap\dist\js\bootstrap.bundle.min.js"></script>
+    <script src="Assets/js/index.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>

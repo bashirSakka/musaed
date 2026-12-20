@@ -1,6 +1,5 @@
 RewriteEngine On
-# Set the base to your project folder
-RewriteBase /Furqan1/
+# No RewriteBase: the app works in a subfolder or at the root of a domain
 
 # Block direct access to internal folders and files (code, config, database, git history).
 # Only index.php, the search endpoint and static assets are served directly.

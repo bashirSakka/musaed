@@ -50,6 +50,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valid()) {
     exit;
 }
 
+// The public demo is read-only
+if (DEMO_MODE && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    http_response_code(403);
+    $back = safe_redirect_target(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+    echo '<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">'
+        . htmlspecialchars(__('This is a read-only demo, so changes are not saved'))
+        . ' &middot; <a href="' . htmlspecialchars($back) . '">' . htmlspecialchars(__('Back')) . '</a></p>';
+    exit;
+}
+
 $query = $_GET;
 $routes = [
     '/' => 'Views/index.php',

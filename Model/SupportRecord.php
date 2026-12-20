@@ -2,6 +2,7 @@
 
 class SupportRecord
 {
+    public ?string $support_name = null; // filled by queries that join the supports table
     private int $id;
     private int $beneficiary_id;
     private int $support_id;

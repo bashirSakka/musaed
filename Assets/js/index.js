@@ -27,7 +27,7 @@ if (input && defaultResults && resultsDiv) {
     defaultResults.style.display = "none";
 
     fetch(
-      `/Furqan1/Controller/SearchController.php?search=${encodeURIComponent(query)}`,
+      `Controller/SearchController.php?search=${encodeURIComponent(query)}`,
     )
       .then((res) => res.text())
       .then((html) => {

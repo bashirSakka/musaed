@@ -38,6 +38,12 @@ $loginError = $loginError ?? null;
                             </div>
                         <?php endif; ?>
 
+                        <?php if (DEMO_MODE): ?>
+                            <div class="alert alert-info py-2">
+                                <?= __('Demo sign-in') ?>: <bdi><strong>demo</strong> / <strong>furqan-demo</strong></bdi>
+                            </div>
+                        <?php endif; ?>
+
                         <form method="POST" action="<?= BASE_URL ?>/login" autocomplete="on">
                             <?= csrf_field() ?>
 

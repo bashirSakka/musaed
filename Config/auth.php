@@ -2,6 +2,8 @@
 // Session, login and CSRF helpers.
 require_once __DIR__ . '/global_path.php';
 
+define('DEMO_MODE', (bool) (require __DIR__ . '/settings.php')['DEMO_MODE']);
+
 const LOGIN_MAX_ATTEMPTS = 5;        // failed attempts before the account locks
 const LOGIN_LOCK_MINUTES = 15;       // how long it stays locked
 const SESSION_IDLE_SECONDS = 28800;  // sign out after 8 hours without activity
@@ -84,6 +86,9 @@ function attempt_login(PDO $pdo, string $username, string $password): ?string
     }
 
     if (!password_verify($password, $user['password_hash'])) {
+        if (DEMO_MODE) { // the demo account is shared, so one visitor must not lock out the rest
+            return 'Invalid username or password';
+        }
         $attempts = (int) $user['failed_attempts'] + 1;
         if ($attempts >= LOGIN_MAX_ATTEMPTS) {
             $pdo->prepare("UPDATE users SET failed_attempts = 0, locked_until = DATE_ADD(NOW(), INTERVAL ? MINUTE) WHERE id = ?")

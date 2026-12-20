@@ -18,10 +18,10 @@ $beneficiaries = getBeneficiaries($page);
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->
-    <link href="node_modules\bootstrap\dist\css\bootstrap.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="node_modules\bootstrap-icons\font\bootstrap-icons.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
 
 
     <style>
@@ -47,7 +47,7 @@ $beneficiaries = getBeneficiaries($page);
         <!-- Stats -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
-                <a href="<?php BASE_URL ?>filtering" class="text-decoration-none">
+                <a href="<?= BASE_URL ?>/filtering" class="text-decoration-none">
                     <div class="card bg-info card-hover  shadow-sm">
                         <div class="card-body  text-white">
                             <h6 class=" "><?= __('Total Beneficiaries') ?></h6>
@@ -79,7 +79,7 @@ $beneficiaries = getBeneficiaries($page);
         <!-- Header -->
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h4 class="fw-bold mb-0"><?= __('Beneficiaries') ?></h4>
-            <a href="<?php BASE_URL ?> add_beneficiary" class="btn btn-primary">
+            <a href="<?= BASE_URL ?>/add_beneficiary" class="btn btn-primary">
                 <i class="bi bi-plus-lg"></i> <?= __('Add Beneficiary') ?>
             </a>
         </div>
@@ -168,7 +168,7 @@ $beneficiaries = getBeneficiaries($page);
 
     <!-- Bootstrap JS -->
     <script src="Assets/js/index.js"></script>
-    <script src="node_modules\bootstrap\dist\js\bootstrap.bundle.min.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </body>
 

@@ -2,12 +2,14 @@
 *.sql
 !database/schema.sql
 !database/seed.sql
+!database/demo.sql
 !database/migrations/
 !database/migrations/*.sql
 
 # Local environment / secrets
 .env
 .env.*
+Config/config.local.php
 
 # OS / editor
 Thumbs.db

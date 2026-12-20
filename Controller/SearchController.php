@@ -5,9 +5,9 @@ if (!current_user()) {
     http_response_code(401);
     exit;
 }
-$pdo = require '../Config/db.php';
-require_once BASE_PATH . '/Controller\BeneficiaryController.php';
-require_once BASE_PATH . '/Controller\ReasonController.php';
+$pdo = require __DIR__ . '/../Config/db.php';
+require_once BASE_PATH . '/Controller/BeneficiaryController.php';
+require_once BASE_PATH . '/Controller/ReasonController.php';
 require_once BASE_PATH . '/Config/lang.php';
 
 

@@ -1,15 +1,9 @@
 <?php
-// Connection settings can be overridden with environment variables
-// (DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS); defaults match a local XAMPP/Laragon install.
-$host = getenv('DB_HOST') ?: 'localhost';
-$port = getenv('DB_PORT') ?: '3306';
-$name = getenv('DB_NAME') ?: 'furqan';
-$user = getenv('DB_USER') ?: 'root';
-$pass = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
+$settings = require __DIR__ . '/settings.php';
 
-$dsn = "mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4";
+$dsn = "mysql:host={$settings['DB_HOST']};port={$settings['DB_PORT']};dbname={$settings['DB_NAME']};charset=utf8mb4";
 
-$pdo = new PDO($dsn, $user, $pass, [
+$pdo = new PDO($dsn, $settings['DB_USER'], $settings['DB_PASS'], [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
 ]);

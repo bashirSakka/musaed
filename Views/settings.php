@@ -36,10 +36,10 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     <meta charset="UTF-8">
     <title><?= __('Settings') ?></title>
     <!-- Bootstrap CSS -->
-    <link href="node_modules\bootstrap\dist\css\bootstrap.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
-    <link href="node_modules\bootstrap-icons\font\bootstrap-icons.min.css" rel="stylesheet">
+    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
 
 
 </head>
@@ -241,7 +241,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
         }
     </script>
     <script src="Assets/js/index.js"></script>
-    <script src="node_modules\bootstrap\dist\js\bootstrap.bundle.min.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </body>
 

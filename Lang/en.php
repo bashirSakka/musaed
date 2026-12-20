@@ -109,4 +109,6 @@ return [
     'Oct' => 'Oct',
     'Nov' => 'Nov',
     'Dec' => 'Dec',
+    'Demo sign-in' => 'Demo sign-in',
+    'This is a read-only demo, so changes are not saved' => 'This is a read-only demo, so changes are not saved',
 ];
