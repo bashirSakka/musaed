@@ -48,7 +48,7 @@ if (isset($_POST["submit_btn"])) {
                     </div>
 
                     <div class="card-body">
-                        <form method="POST">
+                        <form method="POST"><?= csrf_field() ?>
 
                             <!-- Full Name -->
                             <div class="mb-3">

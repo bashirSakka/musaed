@@ -63,7 +63,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             <!-- ---------------- REASONS ---------------- -->
             <div class="tab-pane fade show active" id="reasons" role="tabpanel">
                 <h4><?= __('Add New Reason') ?></h4>
-                <form method="POST" class="mb-4" action="#">
+                <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
                     <input type="text" name="reason_name" class="form-control mb-2"
                         placeholder=" <?= __('Reason Name') ?>" required>
 
@@ -95,7 +95,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                     </button>
 
                                     <!-- Delete button -->
-                                    <form method="post" action="#" style="display:inline;">
+                                    <form method="post" action="#" style="display:inline;"><?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete_reason">
                                         <input type="hidden" name="id" value="<?= $r->getId() ?>">
                                         <button type="submit" class="btn btn-sm btn-danger"
@@ -109,7 +109,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                     <div class="modal fade" id="editReasonModal<?= $r->getId() ?>" tabindex="-1">
                                         <div class="modal-dialog">
                                             <div class="modal-content">
-                                                <form method="POST" action="#">
+                                                <form method="POST" action="#"><?= csrf_field() ?>
                                                     <div class="modal-header">
                                                         <h5 class="modal-title">
                                                             <?= __('Edit Reason') ?>
@@ -150,7 +150,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             <!-- ---------------- SUPPORT TYPES ---------------- -->
             <div class="tab-pane fade" id="types" role="tabpanel">
                 <h4><?= __('Add New Support Type') ?></h4>
-                <form method="POST" class="mb-4" action="#">
+                <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
                     <input type="text" name="type_name" class="form-control mb-2"
                         placeholder="<?= __('Support Name') ?>" required>
                     <textarea name="type_description" class="form-control mb-2"
@@ -180,7 +180,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
                                         <?= __('Edit') ?>
                                     </button>
-                                    <form method="POST" action="#" style="display:inline;">
+                                    <form method="POST" action="#" style="display:inline;"><?= csrf_field() ?>
                                         <input type="hidden" name="id" value="<?= $t->getId() ?>">
 
                                         <button type="submit" name="action" value="delete_support"
@@ -193,7 +193,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                 <div class="modal fade" id="editSupportModal<?= $t->getId() ?>" tabindex="-1">
                                     <div class="modal-dialog">
                                         <div class="modal-content">
-                                            <form method="POST" action="#">
+                                            <form method="POST" action="#"><?= csrf_field() ?>
                                                 <div class="modal-header">
                                                     <h5 class="modal-title">
                                                         <?= __('Edit Reason') ?>

@@ -127,7 +127,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                             class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil"></i> <?= __('Edit') ?>
                         </button>
-                        <form method="POST" class=" me-2" action="#" style="display:inline;">
+                        <form method="POST" class=" me-2" action="#" style="display:inline;"><?= csrf_field() ?>
 
                             <input type="hidden" name="action" value="delete_beneficiary">
 
@@ -158,7 +158,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             foreach ($supports as $year => $yearSupports): ?>
                 <div class="support-year d-flex align-items-center justify-content-between">
                     <span><i class="bi bi-calendar3 me-2 ms-2"></i><?= $year ?></span>
-                    <form method="post" onsubmit="return confirm('Delete all records for <?= $year ?>?')">
+                    <form method="post" onsubmit="return confirm('Delete all records for <?= (int) $year ?>?')"><?= csrf_field() ?>
                         <input type="hidden" name="action" value="delete_yearly_support">
                         <input type="hidden" name="year" value="<?= htmlspecialchars($year) ?>">
                         <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
@@ -178,7 +178,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                     </div>
                                 </div>
                                 <div class="card-footer bg-transparent border-0 d-flex justify-content-end gap-2">
-                                    <form method="post" onsubmit="return confirm('Delete this support entry?')">
+                                    <form method="post" onsubmit="return confirm('Delete this support entry?')"><?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete_beneficiary_support">
                                         <input type="hidden" name="type" value="<?= $s["id"] ?>">
                                         <input type="hidden" name="beneficiary_id" value="<?= $b_id ?>">
@@ -197,7 +197,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     </div>
     <div class="modal fade" id="addSupportModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form class="modal-content" method="POST" action="#">
+            <form class="modal-content" method="POST" action="#"><?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title"><?= __('Add Support') ?></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -237,7 +237,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
     <div class="modal fade" id="editSupportModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form class="modal-content" method="POST" action="#">
+            <form class="modal-content" method="POST" action="#"><?= csrf_field() ?>
                 <div class="modal-header">
                     <h5 class="modal-title"><?= __('Edit Beneficiary') ?></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>

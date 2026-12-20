@@ -80,4 +80,5 @@ return [
     'Invalid username or password' => 'اسم المستخدم أو كلمة المرور غير صحيحة',
     'Too many failed attempts. Try again in 15 minutes.' => 'محاولات فاشلة كثيرة. حاول مرة أخرى بعد 15 دقيقة.',
     'Session expired, please try again' => 'انتهت صلاحية الجلسة، حاول مرة أخرى',
+    'Back' => 'رجوع',
 ];
