@@ -26,7 +26,7 @@ if (isset($_GET["filter-out"])) {
     <!-- Bootstrap Icons -->
     <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
 
-    <title><?= __('Filters') ?></title>
+    <title><?= __('Filters') ?> · <?= APP_NAME ?></title>
 </head>
 
 <body>

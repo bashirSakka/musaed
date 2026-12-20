@@ -7,7 +7,7 @@ $loginError = $loginError ?? null;
 
 <head>
     <meta charset="UTF-8">
-    <title><?= __('Login') ?></title>
+    <title><?= __('Login') ?> · <?= APP_NAME ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="<?= BASE_URL ?>/node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -24,8 +24,8 @@ $loginError = $loginError ?? null;
             <div class="col-sm-9 col-md-6 col-lg-4">
 
                 <div class="text-center mb-4">
-                    <img src="<?= BASE_URL ?>/LOGO.jpg" alt="Logo" width="80" height="80"
-                        class="rounded-circle shadow-sm mb-3">
+                    <i class="bi bi-person-hearts display-4 text-primary" aria-hidden="true"></i>
+                    <h1 class="fw-bold mb-3" lang="ar"><?= APP_NAME ?></h1>
                     <h4 class="fw-bold mb-1"><?= __('Login') ?></h4>
                     <p class="text-muted mb-0"><?= __('Sign in to continue') ?></p>
                 </div>
@@ -40,7 +40,7 @@ $loginError = $loginError ?? null;
 
                         <?php if (DEMO_MODE): ?>
                             <div class="alert alert-info py-2">
-                                <?= __('Demo sign-in') ?>: <bdi><strong>demo</strong> / <strong>furqan-demo</strong></bdi>
+                                <?= __('Demo sign-in') ?>: <bdi><strong>demo</strong> / <strong>musaed-demo</strong></bdi>
                             </div>
                         <?php endif; ?>
 

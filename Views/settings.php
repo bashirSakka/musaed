@@ -34,7 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
-    <title><?= __('Settings') ?></title>
+    <title><?= __('Settings') ?> · <?= APP_NAME ?></title>
     <!-- Bootstrap CSS -->
     <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
 

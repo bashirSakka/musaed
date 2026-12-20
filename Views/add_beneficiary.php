@@ -12,7 +12,7 @@ if (isset($_POST["submit_btn"])) {
 
 <head>
     <meta charset="UTF-8">
-    <title><?= __("Add Beneficiary") ?></title>
+    <title><?= __("Add Beneficiary") ?> · <?= APP_NAME ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->

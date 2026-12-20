@@ -17,9 +17,9 @@ function genNav()
     <div class="container-fluid">
 
         <!-- Logo + Brand -->
-        <a class="navbar-brand d-flex align-items-center" href="' . BASE_URL . '/">
-            <img src="LOGO.jpg" alt="Logo" width="40" height="40" class="me-2 rounded-circle shadow-sm">
-            <span class="fw-bold fs-5 text-white">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="' . BASE_URL . '/">
+            <i class="bi bi-person-hearts fs-3" aria-hidden="true"></i>
+            <span class="fw-bold fs-4 text-white" lang="ar">' . APP_NAME . '</span>
         </a>
 
         <!-- Right-side buttons -->

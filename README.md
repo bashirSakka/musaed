@@ -1,10 +1,10 @@
-# Furqan
+# مساعد (Musaed)
 
 A bilingual (Arabic/English) admin dashboard for tracking charitable aid — managing beneficiaries, the support given to them, and the reasons behind that support.
 
 ## Overview
 
-Furqan is a lightweight, framework-free PHP MVC application backed by MySQL. It lets an administrator:
+Musaed (مساعد, Arabic for "helper"; formerly Furqan) is a lightweight, framework-free PHP MVC application backed by MySQL. It lets an administrator:
 
 - Add, view, and manage **beneficiaries** (name, phone, notes, whether the beneficiary is a child enrolled in a *kottab*/Quran school, etc.)
 - Record **support** given to beneficiaries (type, amount, date)
@@ -26,7 +26,7 @@ Furqan is a lightweight, framework-free PHP MVC application backed by MySQL. It 
 Furqan1/
 ├── index.php              # Front controller / router
 ├── .htaccess               # Rewrite rules (routes non-file requests to index.php)
-├── LOGO.jpg                 # Site logo used in the navbar
+├── LOGO.jpg                 # Old Furqan logo, no longer used
 ├── Controller/
 │   ├── BeneficiaryController.php   # CRUD for beneficiaries, pagination, name-dup check
 │   ├── SupportController.php       # Add/list support given to beneficiaries

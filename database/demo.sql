@@ -1,11 +1,11 @@
 -- Data for the public demo. Every person here is made up.
 -- Load into an EMPTY database after schema.sql and seed.sql.
--- Demo sign-in: demo / furqan-demo (use only with DEMO_MODE on, which makes the site read-only).
+-- Demo sign-in: demo / musaed-demo (use only with DEMO_MODE on, which makes the site read-only).
 
 SET NAMES utf8mb4;
 
 INSERT INTO `users` (`username`, `password_hash`) VALUES
-  ('demo', '$2y$10$9l7K6yzJ.PRWJ8FPWIq7NePbd/uS4jDjfrsilw0IfYNFBmP.pBD5G');
+  ('demo', '$2y$10$yqpWiD6QyJ3DqCqRK7ih/.YNRVq5v5gH2DbMGziU1fi7Qjd7xWtIi');
 
 INSERT INTO `beneficiaries` (`id`, `reason_id`, `full_name`, `phone`, `child_in_kottab`, `notes`, `created_at`) VALUES
   (1, 3, 'أحمد التجريبي', '00-000-001', NULL, 'Sample record', '2026-02-10 09:00:00'),

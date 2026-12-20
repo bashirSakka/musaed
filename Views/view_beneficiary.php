@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 <head>
     <meta charset="UTF-8">
-    <title><?= __('Beneficiary Details') ?> - <?= htmlspecialchars($ben->getFullName()) ?></title>
+    <title><?= __('Beneficiary Details') ?> - <?= htmlspecialchars($ben->getFullName()) ?> · <?= APP_NAME ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">

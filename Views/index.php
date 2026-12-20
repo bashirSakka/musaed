@@ -14,7 +14,7 @@ $beneficiaries = getBeneficiaries($page);
 
 <head>
     <meta charset="UTF-8">
-    <title><?= __('Dashboard') ?></title>
+    <title><?= __('Dashboard') ?> · <?= APP_NAME ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Bootstrap CSS -->
