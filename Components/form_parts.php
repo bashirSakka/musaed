@@ -18,7 +18,8 @@ function confirmNameBox(array $old, int $exceptId = 0): void
 }
 
 // Country code and number, used by the add and edit forms. $saved is the number in the database, if any.
-function phoneFields(array $old, string $saved = ''): void
+// $id tells apart several of these on one page.
+function phoneFields(array $old, string $saved = '', string $id = 'phone'): void
 {
     [$code, $number] = $saved !== '' ? phone_parts($saved) : [default_country_code(), ''];
     if (isset($old['phone'])) { // show again what was typed
@@ -32,10 +33,10 @@ function phoneFields(array $old, string $saved = ''): void
                 <option value="<?= $value ?>" <?= (string) $value === $code ? 'selected' : '' ?>>+<?= $value ?> <?= $GLOBALS['lang'] === 'ar' ? $ar : $en ?></option>
             <?php endforeach; ?>
         </select>
-        <input type="tel" name="phone" id="phone" maxlength="50" class="form-control"
-            value="<?= htmlspecialchars($number) ?>" placeholder="<?= __('Optional') ?>" aria-describedby="phone_help">
+        <input type="tel" name="phone" id="<?= $id ?>" maxlength="50" class="form-control"
+            value="<?= htmlspecialchars($number) ?>" placeholder="<?= __('Optional') ?>" aria-describedby="<?= $id ?>_help">
     </div>
-    <div class="form-text" id="phone_help"><?= __('WhatsApp needs the country code. If yours is not in the list, type the number starting with +.') ?></div>
+    <div class="form-text" id="<?= $id ?>_help"><?= __('WhatsApp needs the country code. If yours is not in the list, type the number starting with +.') ?></div>
     <?php
 }
 

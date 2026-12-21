@@ -13,6 +13,8 @@ const PERMISSIONS = [
     'view_reports' => ['See reports', 'The reports page with filters and totals'],
     'send_messages' => ['Send WhatsApp messages', 'Message people picked on the reports page, through wa.me'],
     'manage_lists' => ['Manage lists', 'Reasons, support types and sources in Settings'],
+    'view_donations' => ['See donations', 'Donations received, donors and the balance of what is left'],
+    'record_donations' => ['Record donations', 'Add, change, delete and restore donations, and edit donors'],
 ];
 
 // Permissions that are no use without another: a role that has the key also gets the values.
@@ -23,6 +25,7 @@ const PERMISSION_NEEDS = [
     'archive_people' => ['view_people'],
     'view_reports' => ['view_people'],
     'send_messages' => ['view_reports', 'view_people'],
+    'record_donations' => ['view_donations'],
 ];
 
 // The permissions ticked for a role, with what they need added, in the order of PERMISSIONS
@@ -117,6 +120,7 @@ function home_path(): ?string
         can('view_people') => '/',
         can('view_reports') => '/filtering',
         can('archive_people') => '/archive',
+        can('view_donations') => '/donations',
         can_open_settings() => '/settings',
         default => null,
     };

@@ -27,10 +27,12 @@ CREATE TABLE IF NOT EXISTS `supports` (
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Who support comes from (e.g. a donor or an organization)
+-- Who support comes from (e.g. a donor or an organization). The donors on the Donations page.
 CREATE TABLE IF NOT EXISTS `support_sources` (
-  `id`   INT          NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(255) NOT NULL,
+  `id`    INT          NOT NULL AUTO_INCREMENT,
+  `name`  VARCHAR(255) NOT NULL,
+  `phone` VARCHAR(50)  DEFAULT NULL,
+  `notes` TEXT         DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -84,6 +86,10 @@ INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
   (3, 'view_people'), (3, 'edit_people'), (3, 'record_support'),
   (4, 'view_people'), (4, 'view_reports'), (4, 'send_messages'),
   (5, 'view_people'), (5, 'view_reports');
+
+INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
+  (2, 'view_donations'), (2, 'record_donations'),
+  (5, 'view_donations');
 
 -- Admin accounts that can sign in. Create the first one with: php bin/create_user.php <username>
 -- and the rest in Settings > Admins. An admin without a role can do nothing.
@@ -160,4 +166,35 @@ CREATE TABLE IF NOT EXISTS `activity_log` (
     REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_log_beneficiary` FOREIGN KEY (`beneficiary_id`)
     REFERENCES `beneficiaries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Each gift received from a donor. `beneficiary_id` is set when the donor asked for it to go to one person.
+CREATE TABLE IF NOT EXISTS `donations` (
+  `id`             INT           NOT NULL AUTO_INCREMENT,
+  `source_id`      INT           NOT NULL, -- the donor
+  `support_id`     INT           NOT NULL, -- what was given, e.g. money; its unit applies to the amount
+  `amount`         DECIMAL(10,2) NOT NULL,
+  `date_received`  DATE          NOT NULL,
+  `beneficiary_id` INT           DEFAULT NULL,
+  `notes`          TEXT          DEFAULT NULL,
+  `created_by`     INT           DEFAULT NULL,
+  `created_at`     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_by`     INT           DEFAULT NULL,
+  `updated_at`     DATETIME      DEFAULT NULL,
+  `deleted_at`     DATETIME      DEFAULT NULL, -- set when deleted; it can be restored
+  PRIMARY KEY (`id`),
+  KEY `fk_don_source` (`source_id`),
+  KEY `fk_don_support` (`support_id`),
+  KEY `fk_don_beneficiary` (`beneficiary_id`),
+  KEY `date_received` (`date_received`),
+  CONSTRAINT `fk_don_source` FOREIGN KEY (`source_id`)
+    REFERENCES `support_sources` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_don_support` FOREIGN KEY (`support_id`)
+    REFERENCES `supports` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_don_beneficiary` FOREIGN KEY (`beneficiary_id`)
+    REFERENCES `beneficiaries` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_don_created_by` FOREIGN KEY (`created_by`)
+    REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_don_updated_by` FOREIGN KEY (`updated_by`)
+    REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

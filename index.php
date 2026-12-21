@@ -20,6 +20,7 @@ require_once 'Controller/DeleteController.php';
 require_once 'Controller/FilteringController.php';
 require_once 'Controller/MessageController.php';
 require_once 'Controller/AdminController.php';
+require_once 'Controller/DonationController.php';
 
 $pdo = require 'Config/db.php';
 
@@ -84,6 +85,7 @@ $routes = [
     '/filtering' => ['Views/filtering.php', 'view_reports'],
     '/message' => ['Views/message.php', 'send_messages'],
     '/archive' => ['Views/archive.php', 'archive_people'],
+    '/donations' => ['Views/donations.php', 'view_donations'],
 ];
 
 if (array_key_exists($uri, $routes)) {
