@@ -8,11 +8,34 @@ if (!$ben) {
     http_response_code(404);
     exit('<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">404 &middot; <a href="' . BASE_URL . '/">' . htmlspecialchars(__('Dashboard')) . '</a></p>');
 }
-$canEdit = !$ben->isArchived();
+$archived = $ben->isArchived();
+// Archived people can't be changed until they are restored
+$canEditPerson = !$archived && can('edit_people');
+$canRecord = !$archived && can('record_support');
+
+// The permission each action needs
+const PERSON_ACTIONS = [
+    'update_beneficiary' => 'edit_people',
+    'add_child' => 'edit_people',
+    'link_child' => 'edit_people',
+    'remove_child' => 'edit_people',
+    'add_support' => 'record_support',
+    'update_support' => 'record_support',
+    'delete_support' => 'record_support',
+    'restore_support' => 'record_support',
+    'delete_yearly_support' => 'record_support',
+    'archive_beneficiary' => 'archive_people',
+    'restore_beneficiary' => 'archive_people',
+];
 
 if ($_SERVER["REQUEST_METHOD"] === 'POST') {
     $action = $_POST['action'] ?? '';
-    if (!$canEdit && $action !== 'restore_beneficiary') {
+    if (!is_string($action) || !isset(PERSON_ACTIONS[$action])) {
+        http_response_code(404);
+        exit('Unknown action');
+    }
+    require_permission(PERSON_ACTIONS[$action]);
+    if ($archived && $action !== 'restore_beneficiary') {
         redirect_with_errors(['This person is archived. Restore them to make changes.'], beneficiaryPath($b_id));
     }
     // Each of these ends by redirecting back to a page
@@ -76,12 +99,14 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
 
     <main class="container py-4">
         <?php show_messages(); ?>
-        <?php if (!$canEdit): ?>
+        <?php if ($archived): ?>
             <div class="alert alert-warning d-flex justify-content-between align-items-center">
                 <span><?= __('This person is archived. Restore them to make changes.') ?></span>
-                <form method="POST"><?= csrf_field() ?>
-                    <button class="btn btn-sm btn-primary" name="action" value="restore_beneficiary"><?= __('Restore') ?></button>
-                </form>
+                <?php if (can('archive_people')): ?>
+                    <form method="POST"><?= csrf_field() ?>
+                        <button class="btn btn-sm btn-primary" name="action" value="restore_beneficiary"><?= __('Restore') ?></button>
+                    </form>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
 
@@ -92,15 +117,19 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                         <h1><bdi><?= htmlspecialchars($ben->getFullName()) ?></bdi></h1>
                         <span class="tag mt-2"><?= htmlspecialchars(reasonName($ben->getReasonId()) ?? __('N/A')) ?></span>
                     </div>
-                    <?php if ($canEdit): ?>
+                    <?php if ($canRecord || $canEditPerson): ?>
                         <div class="d-flex flex-wrap gap-2">
-                            <button type="button" data-bs-toggle="modal" data-bs-target="#addSupportModal" class="btn btn-primary">
-                                <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Add Support') ?>
-                            </button>
-                            <button type="button" data-bs-toggle="modal" data-bs-target="#editBeneficiaryModal"
-                                class="btn btn-outline-primary">
-                                <i class="bi bi-pencil" aria-hidden="true"></i> <?= __('Edit') ?>
-                            </button>
+                            <?php if ($canRecord): ?>
+                                <button type="button" data-bs-toggle="modal" data-bs-target="#addSupportModal" class="btn btn-primary">
+                                    <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Add Support') ?>
+                                </button>
+                            <?php endif; ?>
+                            <?php if ($canEditPerson): ?>
+                                <button type="button" data-bs-toggle="modal" data-bs-target="#editBeneficiaryModal"
+                                    class="btn btn-outline-primary">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i> <?= __('Edit') ?>
+                                </button>
+                            <?php endif; ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -110,10 +139,10 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                         <a href="tel:<?= htmlspecialchars(preg_replace('/[^0-9+]/', '', western_digits($ben->getPhone()))) ?>"
                             class="btn btn-sm btn-outline-secondary">
                             <i class="bi bi-telephone" aria-hidden="true"></i> <bdi dir="ltr"><?= htmlspecialchars($ben->getPhone()) ?></bdi></a>
-                        <?php if ($whatsapp = whatsapp_number($ben->getPhone())): ?>
+                        <?php if (can('send_messages') && ($whatsapp = whatsapp_number($ben->getPhone()))): ?>
                             <a href="https://wa.me/<?= $whatsapp ?>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
                                 <i class="bi bi-whatsapp" aria-hidden="true"></i> <?= __('WhatsApp') ?></a>
-                        <?php elseif ($canEdit): ?>
+                        <?php elseif ($canEditPerson): ?>
                             <button type="button" data-bs-toggle="modal" data-bs-target="#editBeneficiaryModal"
                                 class="btn btn-sm btn-link"><?= __('Add a country code to use WhatsApp') ?></button>
                         <?php endif; ?>
@@ -125,9 +154,9 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                 <?php endif; ?>
                 <p class="text-muted small mb-0"><?= __('Added on') ?> <?= htmlspecialchars(formatDateGiven($ben->getCreatedAt())) ?></p>
 
-                <?php if ($children || $parents || $canEdit): ?>
+                <?php if ($children || $parents || $canEditPerson): ?>
                     <hr>
-                    <?php if ($children || $canEdit): ?>
+                    <?php if ($children || $canEditPerson): ?>
                         <p class="mb-1 text-muted small"><?= __('Children in Kottab') ?></p>
                         <?php foreach ($children as $child): ?>
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
@@ -137,7 +166,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                                 <?php else: ?>
                                     <span class="tag" title="<?= __('No record') ?>"><?= htmlspecialchars($child['name']) ?></span>
                                 <?php endif; ?>
-                                <?php if ($canEdit): ?>
+                                <?php if ($canEditPerson): ?>
                                     <?php if (!$child['child_id']): ?>
                                         <?php // Someone with this name has a record now: offer to link them
                                         foreach (getLinkableBeneficiaries($b_id) as $match):
@@ -161,7 +190,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                                 <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
-                        <?php if ($canEdit): ?>
+                        <?php if ($canEditPerson): ?>
                             <button type="button" data-bs-toggle="modal" data-bs-target="#addChildModal"
                                 class="btn btn-sm btn-outline-secondary mb-2">
                                 <i class="bi bi-plus"></i> <?= __('Add Child') ?>
@@ -195,7 +224,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                         <h3 class="h6 fw-bold mb-0"><?= (int) $year ?></h3>
                         <div><?php showTotals(getSupportTotals(['beneficiary_id' => $b_id, 'year' => $year])); ?></div>
                     </div>
-                    <?php if ($canEdit): ?>
+                    <?php if ($canRecord): ?>
                         <form method="post" onsubmit="return confirm(<?= __js('Delete all records for %d?', (int) $year) ?>)"><?= csrf_field() ?>
                             <input type="hidden" name="year" value="<?= (int) $year ?>">
                             <button name="action" value="delete_yearly_support" class="btn btn-sm btn-link text-danger p-0 icon-btn"
@@ -209,7 +238,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                             <th><?= __('Type') ?></th>
                             <th><?= __('Amount') ?></th>
                             <th><?= __('Date') ?></th>
-                            <?php if ($canEdit): ?><th><?= __('Actions') ?></th><?php endif; ?>
+                            <?php if ($canRecord): ?><th><?= __('Actions') ?></th><?php endif; ?>
                         </tr>
                     </thead>
                     <tbody>
@@ -219,7 +248,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                                     <?php if ($s->source_name !== null): ?><div class="small text-muted"><?= __('Source') ?>: <bdi><?= htmlspecialchars($s->source_name) ?></bdi></div><?php endif; ?></td>
                                 <td><bdi><?= htmlspecialchars(formatAmount($s->getAmount(), $s->support_unit)) ?></bdi></td>
                                 <td class="text-muted"><?= htmlspecialchars(formatDateGiven($s->getDateGiven())) ?></td>
-                                <?php if ($canEdit): ?>
+                                <?php if ($canRecord): ?>
                                     <td>
                                         <div class="d-flex justify-content-end gap-2">
                                             <button type="button" class="btn btn-sm btn-outline-primary icon-btn" data-bs-toggle="modal"
@@ -256,7 +285,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                     <?php foreach ($deletedRecords as $s): ?>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <bdi class="text-muted"><?= htmlspecialchars(supportSummary($s)) ?></bdi>
-                            <?php if ($canEdit): ?>
+                            <?php if ($canRecord): ?>
                                 <form method="POST"><?= csrf_field() ?>
                                     <input type="hidden" name="record_id" value="<?= $s->getId() ?>">
                                     <button class="btn btn-sm btn-outline-primary" name="action" value="restore_support"><?= __('Restore') ?></button>
@@ -293,7 +322,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
             </ul>
         </details>
 
-        <?php if ($canEdit): ?>
+        <?php if (!$archived && can('archive_people')): ?>
             <form method="POST" class="mt-4 pt-3 border-top"
                 onsubmit="return confirm(<?= __js('Move this person to the archive?') ?>)"><?= csrf_field() ?>
                 <button class="btn btn-sm btn-outline-danger" name="action" value="archive_beneficiary">
@@ -303,7 +332,7 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
         <?php endif; ?>
     </main>
 
-    <?php if ($canEdit): ?>
+    <?php if ($canRecord): ?>
     <div class="modal fade" id="addSupportModal" tabindex="-1" aria-hidden="true" aria-labelledby="addSupportModalTitle" <?= $oldSupport ? 'data-reopen' : '' ?>>
         <div class="modal-dialog">
             <form class="modal-content" method="POST"><?= csrf_field() ?>
@@ -343,7 +372,9 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
             </form>
         </div>
     </div>
+    <?php endif; ?>
 
+    <?php if ($canEditPerson): ?>
     <div class="modal fade" id="addChildModal" tabindex="-1" aria-hidden="true" aria-labelledby="addChildModalTitle" <?= $oldChild ? 'data-reopen' : '' ?>>
         <div class="modal-dialog">
             <form class="modal-content" method="POST"><?= csrf_field() ?>

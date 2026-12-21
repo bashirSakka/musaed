@@ -124,8 +124,8 @@ if (messageForm) {
   update(); // the browser may keep ticks after going back
 }
 
-// Message page: one text, a WhatsApp link per person with their name filled in.
-// To send another way later (an API), replace sendLink() and what the Send buttons do.
+// Message page: one text, a wa.me link per person with their name filled in.
+// wa.me is the app's only way of sending: WhatsApp opens with the text typed in and the user presses send.
 const messageText = document.querySelector("[data-message-text]");
 if (messageText) {
   const draftKey = messageText.dataset.storageKey;

@@ -10,9 +10,11 @@ $beneficiaries = getBeneficiaries($page);
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Beneficiaries') ?></h1>
-            <a href="<?= BASE_URL ?>/add_beneficiary" class="btn btn-primary">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Add Beneficiary') ?>
-            </a>
+            <?php if (can('edit_people')): ?>
+                <a href="<?= BASE_URL ?>/add_beneficiary" class="btn btn-primary">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Add Beneficiary') ?>
+                </a>
+            <?php endif; ?>
         </div>
 
         <form class="mb-3" role="search">

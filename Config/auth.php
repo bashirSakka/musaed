@@ -1,6 +1,7 @@
 <?php
 // Session, login and CSRF helpers.
 require_once __DIR__ . '/global_path.php';
+require_once __DIR__ . '/permissions.php';
 
 define('DEMO_MODE', (bool) (require __DIR__ . '/settings.php')['DEMO_MODE']);
 
@@ -101,15 +102,20 @@ function attempt_login(PDO $pdo, string $username, string $password): ?string
 
     // Upgrade the hash if PHP's default algorithm has changed since it was created
     if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
+        $user['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
         $pdo->prepare("UPDATE users SET password_hash = ? WHERE id = ?")
-            ->execute([password_hash($password, PASSWORD_DEFAULT), $user['id']]);
+            ->execute([$user['password_hash'], $user['id']]);
     }
     $pdo->prepare("UPDATE users SET failed_attempts = 0, locked_until = NULL, last_login_at = NOW() WHERE id = ?")
         ->execute([$user['id']]);
 
     // New session id on login prevents session fixation
     session_regenerate_id(true);
-    $_SESSION['user'] = ['id' => (int) $user['id'], 'username' => $user['username']];
+    $_SESSION['user'] = [
+        'id' => (int) $user['id'],
+        'username' => $user['username'],
+        'pw' => password_marker($user['password_hash']), // a password reset signs this session out
+    ];
     $_SESSION['last_activity'] = time();
     unset($_SESSION['csrf_token']);
 

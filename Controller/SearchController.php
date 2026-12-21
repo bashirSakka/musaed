@@ -7,12 +7,20 @@ if (!current_user()) {
     exit;
 }
 $pdo = require __DIR__ . '/../Config/db.php';
+require_once BASE_PATH . '/Config/lang.php';
+if (!load_access($pdo)) {
+    http_response_code(401);
+    exit;
+}
+if (!can('view_people')) {
+    http_response_code(403);
+    exit;
+}
 require_once BASE_PATH . '/Controller/BeneficiaryController.php';
 require_once BASE_PATH . '/Controller/ChildController.php';
 require_once BASE_PATH . '/Controller/ReasonController.php';
 require_once BASE_PATH . '/Controller/SupportController.php';
 require_once BASE_PATH . '/Components/person_list.php';
-require_once BASE_PATH . '/Config/lang.php';
 require_once BASE_PATH . '/Config/phone.php';
 
 $search = $_GET['search'] ?? '';

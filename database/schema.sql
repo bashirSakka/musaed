@@ -1,6 +1,6 @@
 -- Furqan database schema
 -- Source: phpMyAdmin dump of the `furqan` database (MariaDB 10.4, 2026-04-26),
--- rewritten as plain CREATE TABLE statements. Structure only; no beneficiary data.
+-- rewritten as plain CREATE TABLE statements. Structure and the default admin roles; no beneficiary data.
 -- Works on MySQL 8+ and MariaDB 10.4+.
 --
 -- Usage: create an empty utf8mb4 database (any name), then load this file into it:
@@ -52,17 +52,55 @@ CREATE TABLE IF NOT EXISTS `beneficiaries` (
     REFERENCES `support_reason` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Admin accounts that can sign in. Create one with: php bin/create_user.php <username>
+-- What an admin may do. A role is a list of permissions (see Config/permissions.php).
+-- A Super admin role has every permission, including managing admins and roles.
+CREATE TABLE IF NOT EXISTS `roles` (
+  `id`       INT          NOT NULL AUTO_INCREMENT,
+  `name`     VARCHAR(50)  NOT NULL,
+  `is_super` TINYINT(1)   NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS `role_permissions` (
+  `role_id`    INT         NOT NULL,
+  `permission` VARCHAR(40) NOT NULL,
+  PRIMARY KEY (`role_id`, `permission`),
+  CONSTRAINT `fk_rp_role` FOREIGN KEY (`role_id`)
+    REFERENCES `roles` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- The default roles. The app needs the Super admin role (id 1) to create the first admin.
+INSERT IGNORE INTO `roles` (`id`, `name`, `is_super`) VALUES
+  (1, 'Super admin', 1),
+  (2, 'Manager', 0),
+  (3, 'Data entry', 0),
+  (4, 'Messenger', 0),
+  (5, 'Viewer', 0);
+
+INSERT IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
+  (2, 'view_people'), (2, 'edit_people'), (2, 'record_support'), (2, 'archive_people'),
+  (2, 'view_reports'), (2, 'send_messages'), (2, 'manage_lists'),
+  (3, 'view_people'), (3, 'edit_people'), (3, 'record_support'),
+  (4, 'view_people'), (4, 'view_reports'), (4, 'send_messages'),
+  (5, 'view_people'), (5, 'view_reports');
+
+-- Admin accounts that can sign in. Create the first one with: php bin/create_user.php <username>
+-- and the rest in Settings > Admins. An admin without a role can do nothing.
 CREATE TABLE IF NOT EXISTS `users` (
   `id`              INT          NOT NULL AUTO_INCREMENT,
   `username`        VARCHAR(50)  NOT NULL,
   `password_hash`   VARCHAR(255) NOT NULL,
+  `role_id`         INT          DEFAULT NULL,
   `failed_attempts` INT          NOT NULL DEFAULT 0,
   `locked_until`    DATETIME     DEFAULT NULL,
   `last_login_at`   DATETIME     DEFAULT NULL,
   `created_at`      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `username` (`username`)
+  UNIQUE KEY `username` (`username`),
+  KEY `fk_users_role` (`role_id`),
+  CONSTRAINT `fk_users_role` FOREIGN KEY (`role_id`)
+    REFERENCES `roles` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Each time support is given to a beneficiary

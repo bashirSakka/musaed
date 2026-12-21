@@ -1,7 +1,7 @@
 <?php
 // Write one message and send it to the people ticked on the reports page.
-// For now each person is sent through a wa.me link: WhatsApp opens with the text typed in, and the
-// user presses send. The links are made in index.js, so another way of sending can replace them later.
+// Messages are sent only through wa.me links: WhatsApp opens with the text typed in, and the user
+// presses send. Nothing is sent from the server. The links are made in index.js.
 $recipients = getMessageRecipients(messageIds($_GET));
 $back = messageBackLink(is_string($_GET['from'] ?? null) ? $_GET['from'] : '');
 

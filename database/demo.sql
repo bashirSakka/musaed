@@ -4,8 +4,9 @@
 
 SET NAMES utf8mb4;
 
-INSERT INTO `users` (`username`, `password_hash`) VALUES
-  ('demo', '$2y$10$yqpWiD6QyJ3DqCqRK7ih/.YNRVq5v5gH2DbMGziU1fi7Qjd7xWtIi');
+-- Super admin, so every screen can be seen; DEMO_MODE still blocks every change.
+INSERT INTO `users` (`username`, `password_hash`, `role_id`) VALUES
+  ('demo', '$2y$10$yqpWiD6QyJ3DqCqRK7ih/.YNRVq5v5gH2DbMGziU1fi7Qjd7xWtIi', 1);
 
 INSERT INTO `beneficiaries` (`id`, `reason_id`, `full_name`, `phone`, `notes`, `created_at`) VALUES
   (1, 3, 'أحمد التجريبي', '00-000-001', 'Sample record', '2026-02-10 09:00:00'),

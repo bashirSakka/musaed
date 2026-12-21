@@ -10,12 +10,14 @@ function getUrlWithLang($newLang)
 function genNav()
 {
     global $uri, $lang;
-    $links = [
-        '/' => ['bi-people', 'Beneficiaries'],
-        '/filtering' => ['bi-bar-chart', 'Reports'],
-        '/archive' => ['bi-archive', 'Archive'],
-        '/settings' => ['bi-gear', 'Settings'],
-    ];
+    // Only the pages this admin's role may open
+    $links = array_filter([
+        '/' => can('view_people') ? ['bi-people', 'Beneficiaries'] : null,
+        '/filtering' => can('view_reports') ? ['bi-bar-chart', 'Reports'] : null,
+        '/archive' => can('archive_people') ? ['bi-archive', 'Archive'] : null,
+        '/settings' => can_open_settings() ? ['bi-gear', 'Settings'] : null,
+    ]);
+    $role = $GLOBALS['access']['role'] ?? null;
     // Pages about one person belong to Beneficiaries
     $current = in_array($uri, ['/add_beneficiary', '/view_beneficiary'], true) ? '/' : $uri;
     // Messages are sent to people picked on the reports page
@@ -24,7 +26,7 @@ function genNav()
     ?>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary" aria-label="<?= __('Main menu') ?>">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-2" href="<?= BASE_URL ?>/">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="<?= BASE_URL . (home_path() ?? '/') ?>">
                 <i class="bi bi-person-hearts fs-3" aria-hidden="true"></i>
                 <span class="fw-bold fs-4" lang="ar"><?= APP_NAME ?></span>
             </a>
@@ -53,6 +55,7 @@ function genNav()
                         <span class="text-white small">
                             <i class="bi bi-person-circle" aria-hidden="true"></i>
                             <bdi><?= htmlspecialchars(current_user()['username'] ?? '') ?></bdi>
+                            <span class="opacity-75">(<?= htmlspecialchars($role !== null ? __($role) : __('No role')) ?>)</span>
                         </span>
                         <button type="submit" class="btn btn-outline-light btn-sm">
                             <i class="bi bi-box-arrow-right flip-rtl" aria-hidden="true"></i> <?= __('Log out') ?>

@@ -1,7 +1,8 @@
 <?php
-// Create an admin account, or reset its password if it already exists.
+// Create the first Super admin, or reset an admin's password if that username already exists.
 // Usage (from the project folder):  php bin/create_user.php <username>
 // The password is typed at the prompt and is never stored in plain text.
+// Other admins are added in Settings > Admins, where each gets only the role their work needs.
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -52,7 +53,12 @@ if ($existingId) {
         ->execute([$hash, $existingId]);
     echo "Password reset for '$username'.\n";
 } else {
-    $pdo->prepare("INSERT INTO users (username, password_hash) VALUES (?, ?)")
-        ->execute([$username, $hash]);
-    echo "User '$username' created.\n";
+    $superRole = $pdo->query("SELECT id FROM roles WHERE is_super = 1 ORDER BY id LIMIT 1")->fetchColumn();
+    if (!$superRole) {
+        fwrite(STDERR, "No Super admin role found. Run database/migrations/004_roles.sql first.\n");
+        exit(1);
+    }
+    $pdo->prepare("INSERT INTO users (username, password_hash, role_id) VALUES (?, ?, ?)")
+        ->execute([$username, $hash, $superRole]);
+    echo "Super admin '$username' created.\n";
 }

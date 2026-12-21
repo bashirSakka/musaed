@@ -105,7 +105,9 @@ $filtered = (bool) array_filter($filters);
                 <?php if (!$beneficiaries): ?>
                     <p class="card card-body shadow-sm text-center text-muted"><?= __('No beneficiaries found') ?></p>
                 <?php else: ?>
-                    <?php // Ticked people go to the message page. GET, so the read-only demo can use it too. ?>
+                    <?php // Ticked people go to the message page. GET, so the read-only demo can use it too.
+                    $canSend = can('send_messages'); ?>
+                    <?php if ($canSend): ?>
                     <form method="GET" action="<?= BASE_URL ?>/message" id="messageForm">
                         <input type="hidden" name="from" value="<?= htmlspecialchars(http_build_query(array_filter($_GET, 'is_string'))) ?>">
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
@@ -119,11 +121,12 @@ $filtered = (bool) array_filter($filters);
                             </button>
                             <span class="text-muted small"><?= __('Tick people to message them on WhatsApp') ?></span>
                         </div>
+                    <?php endif; ?>
                     <div class="card shadow-sm">
                         <table class="table table-hover align-middle mb-0 table-stack">
                             <thead class="table-light">
                                 <tr>
-                                    <th style="width: 1%"><span class="visually-hidden"><?= __('Select') ?></span></th>
+                                    <?php if ($canSend): ?><th style="width: 1%"><span class="visually-hidden"><?= __('Select') ?></span></th><?php endif; ?>
                                     <th><?= __('Full Name') ?></th>
                                     <th><?= __('Phone') ?></th>
                                     <th><?= __('Reason') ?></th>
@@ -144,6 +147,7 @@ $filtered = (bool) array_filter($filters);
                                     ]); ?>
                                     <?php // A mouse can click the whole row (see index.js); the name is the real link ?>
                                     <tr data-row-link>
+                                        <?php if ($canSend): ?>
                                         <td class="text-center select-cell">
                                             <?php $canMessage = $b->getPhone() && whatsapp_number($b->getPhone()); ?>
                                             <input class="form-check-input" type="checkbox" name="ids[]" value="<?= $b->getId() ?>"
@@ -151,6 +155,7 @@ $filtered = (bool) array_filter($filters);
                                                 title="<?= $canMessage ? '' : __('No WhatsApp number with a country code') ?>"
                                                 aria-label="<?= htmlspecialchars(sprintf(__('Select %s'), $b->getFullName())) ?>">
                                         </td>
+                                        <?php endif; ?>
                                         <td><a class="fw-semibold text-reset text-decoration-none"
                                                 href="<?= BASE_URL . beneficiaryPath($b->getId()) ?>"><bdi><?= htmlspecialchars($b->getFullName()) ?></bdi></a></td>
                                         <td class="text-muted text-nowrap" data-label="<?= __('Phone') ?>"><?php if ($b->getPhone()): ?><bdi dir="ltr"><?= htmlspecialchars($b->getPhone()) ?></bdi><?php endif; ?></td>
@@ -162,7 +167,7 @@ $filtered = (bool) array_filter($filters);
                             </tbody>
                         </table>
                     </div>
-                    </form>
+                    <?php if ($canSend): ?></form><?php endif; ?>
                 <?php endif; ?>
             </div>
         </div>

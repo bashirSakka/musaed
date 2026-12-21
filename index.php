@@ -19,6 +19,7 @@ require_once 'Controller/SourceController.php';
 require_once 'Controller/DeleteController.php';
 require_once 'Controller/FilteringController.php';
 require_once 'Controller/MessageController.php';
+require_once 'Controller/AdminController.php';
 
 $pdo = require 'Config/db.php';
 
@@ -46,8 +47,12 @@ if ($uri === '/logout') {
     handleLogout();
 }
 
-// Everything below requires a signed-in user
+// Everything below requires a signed-in user, and each page a permission of their role
 require_login();
+if (!load_access($pdo)) { // deleted, or password reset, since signing in
+    header('Location: ' . BASE_URL . '/login');
+    exit;
+}
 
 // Every form that changes data must carry this session's CSRF token
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_valid()) {
@@ -70,18 +75,34 @@ if (DEMO_MODE && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $query = $_GET;
+// path => [view, permission needed to open it]. Settings checks each tab and action itself.
 $routes = [
-    '/' => 'Views/index.php',
-    '/settings' => 'Views/settings.php',
-    '/add_beneficiary' => 'Views/add_beneficiary.php',
-    '/view_beneficiary' => 'Views/view_beneficiary.php',
-    '/filtering' => 'Views/filtering.php',
-    '/message' => 'Views/message.php',
-    '/archive' => 'Views/archive.php'
+    '/' => ['Views/index.php', 'view_people'],
+    '/settings' => ['Views/settings.php', null],
+    '/add_beneficiary' => ['Views/add_beneficiary.php', 'edit_people'],
+    '/view_beneficiary' => ['Views/view_beneficiary.php', 'view_people'],
+    '/filtering' => ['Views/filtering.php', 'view_reports'],
+    '/message' => ['Views/message.php', 'send_messages'],
+    '/archive' => ['Views/archive.php', 'archive_people'],
 ];
 
 if (array_key_exists($uri, $routes)) {
-    require $routes[$uri];
+    [$view, $permission] = $routes[$uri];
+    // The start page sends admins who can't see people to the first page they can open
+    if ($uri === '/' && !can('view_people')) {
+        $home = home_path();
+        if ($home) {
+            header('Location: ' . BASE_URL . $home);
+            exit;
+        }
+        forbidden();
+    }
+    if ($permission !== null) {
+        require_permission($permission);
+    } elseif ($uri === '/settings' && !can_open_settings()) {
+        forbidden();
+    }
+    require $view;
 } else {
     http_response_code(404);
     echo '<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">'

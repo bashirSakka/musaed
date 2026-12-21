@@ -1,42 +1,40 @@
 <?php
-if ($_SERVER["REQUEST_METHOD"] === 'POST') {
-    $action = $_POST['action'];
-    switch ($action) {
-        case 'update_support':
+// Lists (reasons, support types, sources) need "Manage lists"; admins and roles need a Super admin.
+const LIST_ACTIONS = [
+    'add_reason' => 'addReason', 'update_reason' => 'updateReason', 'delete_reason' => 'deleteReason',
+    'add_support' => 'addSupport', 'update_support' => 'updateSupport', 'delete_support' => 'deleteSupport',
+    'add_source' => 'addSource', 'update_source' => 'updateSource', 'delete_source' => 'deleteSource',
+];
+const ADMIN_ACTIONS = [
+    'add_admin' => 'addAdmin', 'update_admin' => 'updateAdmin', 'unlock_admin' => 'unlockAdmin',
+    'delete_admin' => 'deleteAdmin', 'add_role' => 'addRole', 'update_role' => 'updateRole',
+    'delete_role' => 'deleteRole',
+];
 
-            updateSupport();
-            break;
-        case 'update_reason':
-            updateReason();
-            break;
-        case 'add_reason':
-            addReason();
-            break;
-        case 'add_support':
-            addSupport();
-            break;
-        case 'delete_reason':
-            deleteReason();
-            break;
-        case 'delete_support':
-            deleteSupport();
-            break;
-        case 'add_source':
-            addSource();
-            break;
-        case 'update_source':
-            updateSource();
-            break;
-        case 'delete_source':
-            deleteSource();
-            break;
-        default:
-            http_response_code(404);
-            exit('Unknown action');
+if ($_SERVER["REQUEST_METHOD"] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if (is_string($action) && isset(LIST_ACTIONS[$action])) {
+        require_permission('manage_lists');
+        (LIST_ACTIONS[$action])();
+    } elseif (is_string($action) && isset(ADMIN_ACTIONS[$action])) {
+        if (!is_super_admin()) {
+            forbidden();
+        }
+        (ADMIN_ACTIONS[$action])();
     }
+    http_response_code(404);
+    exit('Unknown action');
 }
 
-$tab = in_array($_GET['tab'] ?? '', ['types', 'sources'], true) ? $_GET['tab'] : 'reasons';
+// The tabs this admin may see; the first one opens unless another was asked for
+$tabs = array_keys(array_filter([
+    'reasons' => can('manage_lists'),
+    'types' => can('manage_lists'),
+    'sources' => can('manage_lists'),
+    'admins' => is_super_admin(),
+    'roles' => is_super_admin(),
+]));
+$tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
 ?>
 <?php pageHead(__('Settings')); ?>
 <body>
@@ -47,21 +45,22 @@ $tab = in_array($_GET['tab'] ?? '', ['types', 'sources'], true) ? $_GET['tab'] :
         </div>
         <?php show_messages(); ?>
         <ul class="nav nav-tabs" id="settingsTab" role="tablist">
-            <li class="nav-item">
-                <a class="nav-link <?= $tab === 'reasons' ? 'active' : '' ?>" id="reasons-tab" data-bs-toggle="tab" href="#reasons"
-                    role="tab"><?= __('Reasons') ?></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link <?= $tab === 'types' ? 'active' : '' ?>" id="types-tab" data-bs-toggle="tab" href="#types"
-                    role="tab"><?= __('Support Types') ?></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link <?= $tab === 'sources' ? 'active' : '' ?>" id="sources-tab" data-bs-toggle="tab" href="#sources"
-                    role="tab"><?= __('Sources') ?></a>
-            </li>
+            <?php foreach ([
+                'reasons' => 'Reasons', 'types' => 'Support Types', 'sources' => 'Sources',
+                'admins' => 'Admins', 'roles' => 'Roles',
+            ] as $id => $label):
+                if (!in_array($id, $tabs, true)) {
+                    continue;
+                } ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= $tab === $id ? 'active' : '' ?>" id="<?= $id ?>-tab" data-bs-toggle="tab"
+                        href="#<?= $id ?>" role="tab"><?= __($label) ?></a>
+                </li>
+            <?php endforeach; ?>
         </ul>
 
         <div class="tab-content mt-4">
+            <?php if (can('manage_lists')): ?>
             <!-- ---------------- REASONS ---------------- -->
             <div class="tab-pane fade <?= $tab === 'reasons' ? 'show active' : '' ?>" id="reasons" role="tabpanel">
                 <h2 class="h5"><?= __('Add New Reason') ?></h2>
@@ -323,6 +322,11 @@ $tab = in_array($_GET['tab'] ?? '', ['types', 'sources'], true) ? $_GET['tab'] :
                 </table>
 
             </div>
+            <?php endif; ?>
+
+            <?php if (is_super_admin()) {
+                require __DIR__ . '/settings_admins.php';
+            } ?>
         </div>
     </main>
 
