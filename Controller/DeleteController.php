@@ -53,10 +53,17 @@ function setBeneficiaryArchived(Beneficiary $ben, bool $archived): void
 // Delete reason
 function deleteReason()
 {
-    $stmt = $GLOBALS["pdo"]->prepare("DELETE FROM support_reason WHERE id=:id");
-    $stmt->execute([':id' => $_POST['id']]);
-    header("Location:" . BASE_URL . "/settings");
-    exit;
+    // Deleting a reason would clear it from every person and record that has it, so only unused
+    // reasons can go. Archived people and deleted records count too, because they can be restored.
+    $id = (int) ($_POST['id'] ?? 0);
+    $stmt = $GLOBALS["pdo"]->prepare("DELETE FROM support_reason WHERE id = ?
+        AND NOT EXISTS (SELECT 1 FROM beneficiaries WHERE reason_id = ?)
+        AND NOT EXISTS (SELECT 1 FROM beneficiary_supports WHERE reason_id = ?)");
+    $stmt->execute([$id, $id, $id]);
+    if ($stmt->rowCount() === 0 && findReasonById($id)) {
+        redirect_with_errors(["This reason is used by beneficiaries or past records, so it can't be deleted."], '/settings');
+    }
+    redirect_with_success('Deleted.', '/settings');
 }
 
 
@@ -69,8 +76,21 @@ function deleteSupport()
         AND NOT EXISTS (SELECT 1 FROM beneficiary_supports WHERE support_id = ?)");
     $stmt->execute([$id, $id]);
     if ($stmt->rowCount() === 0 && findSupportById($id)) {
-        redirect_with_errors(["This support type has been given to beneficiaries, so it can't be deleted."], '/settings');
+        redirect_with_errors(["This support type has been given to beneficiaries, so it can't be deleted."], '/settings?tab=types');
     }
-    header("Location:" . BASE_URL . "/settings");
-    exit;
+    redirect_with_success('Deleted.', '/settings?tab=types');
+}
+
+// Delete source
+function deleteSource()
+{
+    // Deleting a source would clear it from every record that has it, so only unused sources can go
+    $id = (int) ($_POST['id'] ?? 0);
+    $stmt = $GLOBALS["pdo"]->prepare("DELETE FROM support_sources WHERE id = ?
+        AND NOT EXISTS (SELECT 1 FROM beneficiary_supports WHERE source_id = ?)");
+    $stmt->execute([$id, $id]);
+    if ($stmt->rowCount() === 0 && findSourceById($id)) {
+        redirect_with_errors(["This source is used by support records, so it can't be deleted."], '/settings?tab=sources');
+    }
+    redirect_with_success('Deleted.', '/settings?tab=sources');
 }

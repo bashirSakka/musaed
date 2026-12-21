@@ -21,60 +21,60 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
         case 'delete_support':
             deleteSupport();
             break;
+        case 'add_source':
+            addSource();
+            break;
+        case 'update_source':
+            updateSource();
+            break;
+        case 'delete_source':
+            deleteSource();
+            break;
         default:
             http_response_code(404);
             exit('Unknown action');
     }
 }
 
+$tab = in_array($_GET['tab'] ?? '', ['types', 'sources'], true) ? $_GET['tab'] : 'reasons';
 ?>
-
-<!DOCTYPE html>
-<html lang="<?= $lang ?>" dir="<?= $lang === 'en' ? 'ltr' : 'rtl' ?>">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= __('Settings') ?> · <?= APP_NAME ?></title>
-    <!-- Bootstrap CSS -->
-    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
-
-
-</head>
-
+<?php pageHead(__('Settings')); ?>
 <body>
     <?php genNav() ?>
-    <div class="container mt-5">
-        <h2><?= __('Settings') ?></h2>
+    <main class="container py-4">
+        <div class="page-header">
+            <h1><?= __('Settings') ?></h1>
+        </div>
         <?php show_messages(); ?>
         <ul class="nav nav-tabs" id="settingsTab" role="tablist">
             <li class="nav-item">
-                <a class="nav-link active" id="reasons-tab" data-bs-toggle="tab" href="#reasons"
+                <a class="nav-link <?= $tab === 'reasons' ? 'active' : '' ?>" id="reasons-tab" data-bs-toggle="tab" href="#reasons"
                     role="tab"><?= __('Reasons') ?></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link " id="types-tab" data-bs-toggle="tab" href="#types"
+                <a class="nav-link <?= $tab === 'types' ? 'active' : '' ?>" id="types-tab" data-bs-toggle="tab" href="#types"
                     role="tab"><?= __('Support Types') ?></a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link <?= $tab === 'sources' ? 'active' : '' ?>" id="sources-tab" data-bs-toggle="tab" href="#sources"
+                    role="tab"><?= __('Sources') ?></a>
             </li>
         </ul>
 
         <div class="tab-content mt-4">
             <!-- ---------------- REASONS ---------------- -->
-            <div class="tab-pane fade show active" id="reasons" role="tabpanel">
-                <h4><?= __('Add New Reason') ?></h4>
+            <div class="tab-pane fade <?= $tab === 'reasons' ? 'show active' : '' ?>" id="reasons" role="tabpanel">
+                <h2 class="h5"><?= __('Add New Reason') ?></h2>
                 <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <input type="text" name="reason_name" maxlength="255" class="form-control mb-2"
-                        placeholder=" <?= __('Reason Name') ?>" required>
+                    <label class="form-label" for="new_reason"><?= __('Reason Name') ?></label>
+                    <input type="text" name="reason_name" id="new_reason" maxlength="255" class="form-control mb-3" required>
 
-                    <button class="btn btn-success" name="action" value="add_reason"> <?= __('Add Reason') ?></button>
+                    <button class="btn btn-primary" name="action" value="add_reason"> <?= __('Add Reason') ?></button>
                 </form>
 
-                <h4><?= __('Existing Reasons') ?></h4>
+                <h2 class="h5"><?= __('Existing Reasons') ?></h2>
 
-                <table class="table table-bordered">
+                <table class="table table-bordered align-middle bg-white">
                     <thead>
                         <tr>
                             <th><?= __('Name') ?></th>
@@ -90,7 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                 <td><?= htmlspecialchars($r->getName()) ?></td>
                                 <td>
                                     <!-- Edit button triggers modal -->
-                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
                                         data-bs-target="#editReasonModal<?= $r->getId() ?>">
 
                                         <?= __('Edit') ?>
@@ -100,7 +100,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                     <form method="post" action="#" style="display:inline;"><?= csrf_field() ?>
                                         <input type="hidden" name="action" value="delete_reason">
                                         <input type="hidden" name="id" value="<?= $r->getId() ?>">
-                                        <button type="submit" class="btn btn-sm btn-danger"
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
                                             onclick="return confirm(<?= __js('Are you sure?') ?>)">
                                             <?= __('Delete') ?>
                                         </button>
@@ -108,26 +108,26 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 
                                     <!-- Edit Reason Modal -->
-                                    <div class="modal fade" id="editReasonModal<?= $r->getId() ?>" tabindex="-1">
+                                    <div class="modal fade" id="editReasonModal<?= $r->getId() ?>" tabindex="-1" aria-labelledby="editReasonTitle<?= $r->getId() ?>">
                                         <div class="modal-dialog">
                                             <div class="modal-content">
                                                 <form method="POST" action="#"><?= csrf_field() ?>
                                                     <div class="modal-header">
-                                                        <h5 class="modal-title">
+                                                        <h5 class="modal-title" id="editReasonTitle<?= $r->getId() ?>">
                                                             <?= __('Edit Reason') ?>
                                                         </h5>
-                                                        <button type="button" class="btn-close"
-                                                            data-bs-dismiss="modal"></button>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
                                                     </div>
                                                     <div class="modal-body">
                                                         <input type="hidden" name="reason_id" value="<?= $r->getId() ?>">
-                                                        <input type="text" name="reason_name" maxlength="255" class="form-control mb-2"
+                                                        <label class="form-label" for="reason<?= $r->getId() ?>"><?= __('Reason Name') ?></label>
+                                                        <input type="text" name="reason_name" id="reason<?= $r->getId() ?>" maxlength="255" class="form-control"
                                                             value="<?= htmlspecialchars($r->getName()) ?>" required>
 
                                                     </div>
                                                     <div class="modal-footer">
                                                         <button type="submit" name="action" value="update_reason"
-                                                            class="btn btn-success">
+                                                            class="btn btn-primary">
                                                             <?= __('Update') ?></button>
                                                         <button type="button" class="btn btn-secondary"
                                                             data-bs-dismiss="modal">
@@ -150,21 +150,21 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
 
             <!-- ---------------- SUPPORT TYPES ---------------- -->
-            <div class="tab-pane fade" id="types" role="tabpanel">
-                <h4><?= __('Add New Support Type') ?></h4>
+            <div class="tab-pane fade <?= $tab === 'types' ? 'show active' : '' ?>" id="types" role="tabpanel">
+                <h2 class="h5"><?= __('Add New Support Type') ?></h2>
                 <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <input type="text" name="type_name" maxlength="255" class="form-control mb-2"
-                        placeholder="<?= __('Support Name') ?>" required>
-                    <input type="text" name="type_unit" maxlength="50" class="form-control mb-2"
-                        placeholder="<?= __('Unit, e.g. $ or pack') ?>">
-                    <textarea name="type_description" maxlength="255" class="form-control mb-2"
-                        placeholder="<?= __('Description') ?>"></textarea>
-                    <button class="btn btn-success" name="action" value="add_support">
+                    <label class="form-label" for="new_type"><?= __('Support Name') ?></label>
+                    <input type="text" name="type_name" id="new_type" maxlength="255" class="form-control mb-3" required>
+                    <label class="form-label" for="new_unit"><?= __('Unit, e.g. $ or pack') ?></label>
+                    <input type="text" name="type_unit" id="new_unit" maxlength="50" class="form-control mb-3">
+                    <label class="form-label" for="new_description"><?= __('Description') ?></label>
+                    <textarea name="type_description" id="new_description" maxlength="255" class="form-control mb-3"></textarea>
+                    <button class="btn btn-primary" name="action" value="add_support">
                         <?= __('Add Type') ?> </button>
                 </form>
 
-                <h4><?= __('Existing Support Types') ?></h4>
-                <table class="table table-bordered">
+                <h2 class="h5"><?= __('Existing Support Types') ?></h2>
+                <table class="table table-bordered align-middle bg-white">
                     <thead>
                         <tr>
                             <th> <?= __('Name') ?></th>
@@ -181,7 +181,7 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                 <td><?= htmlspecialchars($t->getUnit() ?? '-') ?></td>
 
                                 <td>
-                                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
                                         data-bs-target="#editSupportModal<?= $t->getId() ?>">
 
                                         <?= __('Edit') ?>
@@ -190,29 +190,28 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                         <input type="hidden" name="id" value="<?= $t->getId() ?>">
 
                                         <button type="submit" name="action" value="delete_support"
-                                            class="btn btn-sm btn-danger" onclick="return confirm(<?= __js('Are you sure?') ?>)">
+                                            class="btn btn-sm btn-outline-danger" onclick="return confirm(<?= __js('Are you sure?') ?>)">
                                             <?= __('Delete') ?>
                                         </button>
                                     </form>
-                                </td>
                                 <!-- Edit Modal -->
-                                <div class="modal fade" id="editSupportModal<?= $t->getId() ?>" tabindex="-1">
+                                <div class="modal fade" id="editSupportModal<?= $t->getId() ?>" tabindex="-1" aria-labelledby="editSupportTitle<?= $t->getId() ?>">
                                     <div class="modal-dialog">
                                         <div class="modal-content">
                                             <form method="POST" action="#"><?= csrf_field() ?>
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title">
+                                                    <h5 class="modal-title" id="editSupportTitle<?= $t->getId() ?>">
                                                         <?= __('Edit Support Type') ?>
                                                     </h5>
-                                                    <button type="button" class="btn-close"
-                                                        data-bs-dismiss="modal"></button>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
                                                 </div>
                                                 <div class="modal-body">
                                                     <input type="hidden" name="type_id" value="<?= $t->getId() ?>">
-                                                    <input type="text" name="type_name" maxlength="255" class="form-control mb-2"
+                                                    <label class="form-label" for="type<?= $t->getId() ?>"><?= __('Support Name') ?></label>
+                                                    <input type="text" name="type_name" id="type<?= $t->getId() ?>" maxlength="255" class="form-control mb-3"
                                                         value="<?= htmlspecialchars($t->getName()) ?>" required>
-                                                    <input type="text" name="type_unit" maxlength="50" class="form-control"
-                                                        placeholder="<?= __('Unit, e.g. $ or pack') ?>"
+                                                    <label class="form-label" for="unit<?= $t->getId() ?>"><?= __('Unit, e.g. $ or pack') ?></label>
+                                                    <input type="text" name="type_unit" id="unit<?= $t->getId() ?>" maxlength="50" class="form-control"
                                                         value="<?= htmlspecialchars($t->getUnit() ?? '') ?>">
                                                     <div class="form-text mb-2"><?= __('Changing the unit also changes it on past records.') ?></div>
                                                     <?php
@@ -220,13 +219,13 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
 
                                                     ?>
 
-                                                    <textarea name="type_description" maxlength="255" class="form-control mb-2"
-                                                        placeholder="<?= __('Description') ?>"><?= htmlspecialchars($info) ?></textarea>
+                                                    <label class="form-label" for="description<?= $t->getId() ?>"><?= __('Description') ?></label>
+                                                    <textarea name="type_description" id="description<?= $t->getId() ?>" maxlength="255" class="form-control"><?= htmlspecialchars($info) ?></textarea>
 
                                                 </div>
                                                 <div class="modal-footer">
                                                     <button type="submit" name="action" value="update_support"
-                                                        class="btn btn-success">
+                                                        class="btn btn-primary">
                                                         <?= __('Update') ?></button>
                                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                                                         <?= __('Cancel') ?></button>
@@ -235,24 +234,99 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
                                         </div>
                                     </div>
                                 </div>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
 
-    <script>
-        const params = new URLSearchParams(window.location.search);
-        const tabParam = params.get('tab');
-        if (tabParam) {
-            document.querySelector(`[data-tab="${tabParam}"]`)?.click();
-        }
-    </script>
-    <script src="Assets/js/index.js"></script>
-    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-</body>
+            <!-- ---------------- SOURCES ---------------- -->
+            <div class="tab-pane fade <?= $tab === 'sources' ? 'show active' : '' ?>" id="sources" role="tabpanel">
+                <h2 class="h5"><?= __('Add New Source') ?></h2>
+                <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
+                    <label class="form-label" for="new_source"><?= __('Source Name') ?></label>
+                    <input type="text" name="source_name" id="new_source" maxlength="255" class="form-control mb-3" required>
+
+                    <button class="btn btn-primary" name="action" value="add_source"> <?= __('Add Source') ?></button>
+                </form>
+
+                <h2 class="h5"><?= __('Existing Sources') ?></h2>
+
+                <table class="table table-bordered align-middle bg-white">
+                    <thead>
+                        <tr>
+                            <th><?= __('Name') ?></th>
+                            <th><?= __('Actions') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+
+                        $sources = getSources();
+                        foreach ($sources as $s): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($s->getName()) ?></td>
+                                <td>
+                                    <!-- Edit button triggers modal -->
+                                    <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                                        data-bs-target="#editSourceModal<?= $s->getId() ?>">
+
+                                        <?= __('Edit') ?>
+                                    </button>
+
+                                    <!-- Delete button -->
+                                    <form method="post" action="#" style="display:inline;"><?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="delete_source">
+                                        <input type="hidden" name="id" value="<?= $s->getId() ?>">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                            onclick="return confirm(<?= __js('Are you sure?') ?>)">
+                                            <?= __('Delete') ?>
+                                        </button>
+                                    </form>
+
+                                    <!-- Edit Source Modal -->
+                                    <div class="modal fade" id="editSourceModal<?= $s->getId() ?>" tabindex="-1" aria-labelledby="editSourceTitle<?= $s->getId() ?>">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <form method="POST" action="#"><?= csrf_field() ?>
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="editSourceTitle<?= $s->getId() ?>">
+                                                            <?= __('Edit Source') ?>
+                                                        </h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <input type="hidden" name="source_id" value="<?= $s->getId() ?>">
+                                                        <label class="form-label" for="source<?= $s->getId() ?>"><?= __('Source Name') ?></label>
+                                                        <input type="text" name="source_name" id="source<?= $s->getId() ?>" maxlength="255" class="form-control"
+                                                            value="<?= htmlspecialchars($s->getName()) ?>" required>
+
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="submit" name="action" value="update_source"
+                                                            class="btn btn-primary">
+                                                            <?= __('Update') ?></button>
+                                                        <button type="button" class="btn btn-secondary"
+                                                            data-bs-dismiss="modal">
+                                                            <?= __('Cancel') ?></button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+    </main>
+
+    <?php pageScripts(); ?>
 </body>
 
 </html>

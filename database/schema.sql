@@ -27,6 +27,14 @@ CREATE TABLE IF NOT EXISTS `supports` (
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+-- Who support comes from (e.g. a donor or an organization)
+CREATE TABLE IF NOT EXISTS `support_sources` (
+  `id`   INT          NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 -- People receiving support. Two people may share a name.
 -- `deleted_at` is set when someone is archived; the app never deletes the row.
 CREATE TABLE IF NOT EXISTS `beneficiaries` (
@@ -63,6 +71,7 @@ CREATE TABLE IF NOT EXISTS `beneficiary_supports` (
   `beneficiary_id` INT           NOT NULL,
   `support_id`     INT           NOT NULL,
   `reason_id`      INT           DEFAULT NULL,
+  `source_id`      INT           DEFAULT NULL, -- who it came from, if known
   `amount`         DECIMAL(10,2) DEFAULT NULL,
   `date_given`     DATE          NOT NULL,
   `deleted_at`     DATETIME      DEFAULT NULL, -- set when the record is deleted; it can be restored
@@ -70,12 +79,15 @@ CREATE TABLE IF NOT EXISTS `beneficiary_supports` (
   KEY `fk_bs_beneficiary` (`beneficiary_id`),
   KEY `fk_bs_support` (`support_id`),
   KEY `fk_bs_reason` (`reason_id`),
+  KEY `fk_bs_source` (`source_id`),
   CONSTRAINT `fk_bs_beneficiary` FOREIGN KEY (`beneficiary_id`)
     REFERENCES `beneficiaries` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_bs_support` FOREIGN KEY (`support_id`)
     REFERENCES `supports` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_bs_reason` FOREIGN KEY (`reason_id`)
-    REFERENCES `support_reason` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+    REFERENCES `support_reason` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_bs_source` FOREIGN KEY (`source_id`)
+    REFERENCES `support_sources` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Children of a beneficiary. `child_id` is set when the child has their own record;

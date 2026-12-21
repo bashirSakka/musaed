@@ -2,55 +2,43 @@
 // Every filter is a single value; ignore lists such as ?search[]=x
 $_GET = array_filter($_GET, 'is_string');
 
-if (isset($_GET["filter-out"])) {
-    $filters = [
-        'reason_id' => $_GET['reason_id'] ?? null,
-        'support_id' => $_GET['support_id'] ?? null,
-        'search' => $_GET['search'] ?? null,
-        'has_child' => $_GET['has_child'] ?? null,
-        'year' => !empty($_GET['date']) ? $_GET['date'] : null,
-    ];
-
-    $beneficiaries = getFilteredBeneficiaries($filters);
-
-}
+// With no filters chosen, everyone is listed. A value that isn't valid (an id that isn't a
+// positive number, a year outside 1900-2100) is ignored instead of matching nobody.
+$positiveId = fn($v) => ctype_digit((string) $v) && (int) $v > 0 ? (int) $v : null;
+$filters = [
+    'reason_id' => $positiveId($_GET['reason_id'] ?? ''),
+    'support_id' => $positiveId($_GET['support_id'] ?? ''),
+    'source_id' => $positiveId($_GET['source_id'] ?? ''),
+    'search' => trim($_GET['search'] ?? '') ?: null,
+    'has_child' => !empty($_GET['has_child']) ? 1 : null,
+    'year' => filterYear(['year' => $_GET['date'] ?? '']) ?: null,
+];
+$beneficiaries = getFilteredBeneficiaries($filters);
+$filtered = (bool) array_filter($filters);
 ?>
-<!DOCTYPE html>
-<html lang="<?= $lang ?>" dir="<?= $lang === 'en' ? 'ltr' : 'rtl' ?>">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- Bootstrap CSS -->
-    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <title><?= __('Filters') ?> · <?= APP_NAME ?></title>
-</head>
-
+<?php pageHead(__('Reports')); ?>
 <body>
     <?php genNav() ?>
-    <div class="container-fluid mt-4">
+    <main class="container py-4">
+        <div class="page-header">
+            <h1><?= __('Reports') ?></h1>
+        </div>
         <div class="row">
 
-            <!-- LEFT: Filters -->
             <div class="col-lg-3 col-md-4 mb-3">
-                <div class="card shadow-sm">
-                    <div class="card-header fw-bold">
-                    </div>
-                    <div class="text-center">
-                        <?= __('Filters') ?>
-                    </div>
+                <button type="button" class="btn btn-outline-primary w-100 d-md-none" data-bs-toggle="collapse"
+                    data-bs-target="#filters" aria-controls="filters" aria-expanded="false">
+                    <i class="bi bi-funnel<?= $filtered ? '-fill' : '' ?>" aria-hidden="true"></i> <?= __('Filters') ?>
+                </button>
+                <div class="card shadow-sm collapse d-md-block mt-2 mt-md-0" id="filters">
+                    <h2 class="card-header h6 fw-bold mb-0"><?= __('Filters') ?></h2>
                     <div class="card-body">
                         <form method="GET">
 
                             <!-- Reason -->
                             <div class="mb-3">
-                                <label class="form-label"><?= __('Reason') ?></label>
-                                <select name="reason_id" class="form-select">
+                                <label class="form-label" for="reason_id"><?= __('Reason') ?></label>
+                                <select name="reason_id" id="reason_id" class="form-select">
                                     <option value=""><?= __('All') ?></option>
                                     <?php $reasons = getAllReasons();
                                     foreach ($reasons as $r): ?>
@@ -61,8 +49,8 @@ if (isset($_GET["filter-out"])) {
 
                             <!-- Support Type -->
                             <div class="mb-3">
-                                <label class="form-label"><?= __('Support Type') ?></label>
-                                <select name="support_id" class="form-select">
+                                <label class="form-label" for="support_id"><?= __('Support Type') ?></label>
+                                <select name="support_id" id="support_id" class="form-select">
                                     <option value=""><?= __('All') ?></option>
                                     <?php $supports = getSupports();
                                     foreach ($supports as $s): ?>
@@ -70,11 +58,22 @@ if (isset($_GET["filter-out"])) {
                                     <?php endforeach ?>
                                 </select>
                             </div>
+
+                            <!-- Source -->
+                            <div class="mb-3">
+                                <label class="form-label" for="source_id"><?= __('Source') ?></label>
+                                <select name="source_id" id="source_id" class="form-select">
+                                    <option value=""><?= __('All') ?></option>
+                                    <?php foreach (getSources() as $s): ?>
+                                        <option value="<?= $s->getId() ?>" <?= ($_GET['source_id'] ?? '') == $s->getId() ? 'selected' : '' ?>><?= htmlspecialchars($s->getName()) ?></option>
+                                    <?php endforeach ?>
+                                </select>
+                            </div>
                             <!-- child  -->
                             <div class="form-check mb-3">
-                                <input class="form-check-input" type="checkbox" name="has_child" value="1"
+                                <input class="form-check-input" type="checkbox" name="has_child" id="has_child" value="1"
                                     <?= !empty($_GET['has_child']) ? 'checked' : '' ?>>
-                                <label class="form-check-label">
+                                <label class="form-check-label" for="has_child">
                                     <?= __('Only parents with child in kottab') ?>
                                 </label>
                             </div>
@@ -83,125 +82,92 @@ if (isset($_GET["filter-out"])) {
 
 
                             <div class="mb-3">
-                                <label class="form-label"> <?= __('Year') ?></label>
-                                <input type="number" name="date" class="form-control" min="1900" max="2100"
+                                <label class="form-label" for="year"><?= __('Year') ?></label>
+                                <input type="number" name="date" id="year" class="form-control" min="1900" max="2100"
                                     placeholder="<?= __('All years') ?>"
                                     value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
                             </div>
 
-                            <button class="btn btn-primary w-100" name="filter-out">
+                            <button class="btn btn-primary w-100">
                                 <?= __('Apply Filters') ?>
                             </button>
+                            <?php if ($filtered): ?>
+                                <a class="btn btn-link w-100 mt-1" href="<?= BASE_URL ?>/filtering"><?= __('Clear filters') ?></a>
+                            <?php endif; ?>
                         </form>
                     </div>
                 </div>
             </div>
 
-            <!-- RIGHT: Data -->
             <div class="col-lg-9 col-md-8">
+                <p class="text-muted mb-2"><?= __('People listed') ?>: <strong><?= count($beneficiaries) ?></strong></p>
 
-
-
-                <!-- Results -->
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-
-                                <th>#</th>
-                                <th><?= __('Full Name') ?></th>
-                                <th><?= __('Phone') ?></th>
-                                <th><?= __('Reason') ?></th>
-                                <th><?= __('Child In Kottab') ?></th>
-                                <th class="text-end"><?= __('Support Type') ?></th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            <?php
-                            if (empty($beneficiaries)): ?>
+                <?php if (!$beneficiaries): ?>
+                    <p class="card card-body shadow-sm text-center text-muted"><?= __('No beneficiaries found') ?></p>
+                <?php else: ?>
+                    <?php // Ticked people go to the message page. GET, so the read-only demo can use it too. ?>
+                    <form method="GET" action="<?= BASE_URL ?>/message" id="messageForm">
+                        <input type="hidden" name="from" value="<?= htmlspecialchars(http_build_query(array_filter($_GET, 'is_string'))) ?>">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <div class="form-check mb-0 me-2">
+                                <input class="form-check-input" type="checkbox" id="selectAll" data-select-all>
+                                <label class="form-check-label" for="selectAll"><?= __('Select everyone listed') ?></label>
+                            </div>
+                            <button type="submit" class="btn btn-success" data-message-button disabled>
+                                <i class="bi bi-whatsapp" aria-hidden="true"></i> <?= __('Message selected') ?>
+                                (<span data-message-count>0</span>)
+                            </button>
+                            <span class="text-muted small"><?= __('Tick people to message them on WhatsApp') ?></span>
+                        </div>
+                    <div class="card shadow-sm">
+                        <table class="table table-hover align-middle mb-0 table-stack">
+                            <thead class="table-light">
                                 <tr>
-                                    <td colspan="12" class="text-center text-muted py-4">
-                                        <?= __('No beneficiaries found') ?>
-                                    </td>
+                                    <th style="width: 1%"><span class="visually-hidden"><?= __('Select') ?></span></th>
+                                    <th><?= __('Full Name') ?></th>
+                                    <th><?= __('Phone') ?></th>
+                                    <th><?= __('Reason') ?></th>
+                                    <th><?= __('Child In Kottab') ?></th>
+                                    <th><?= __('Total given') ?></th>
                                 </tr>
-                            <?php else: ?>
-                                <?php foreach ($beneficiaries as $index => $b): ?>
-                                    <?php if ($b): ?>
-                                        <tr style="cursor:pointer"
-                                            onclick="window.location='<?= BASE_URL ?>/view_beneficiary?id=<?= $b->getId() ?>'">
-
-                                            <!-- Index -->
-                                            <td><?= $index + 1 ?></td>
-
-                                            <!-- Full Name -->
-                                            <td class="fw-semibold">
-                                                <?= htmlspecialchars($b->getFullName()) ?>
-                                            </td>
-
-                                            <!-- Phone -->
-                                            <?php if ($b->getPhone()): ?>
-                                                <td class="text-muted">
-                                                    <?= htmlspecialchars($b->getPhone()) ?>
-                                                </td>
-                                            <?php else: ?>
-                                                <td class="text-muted">
-                                                    <?= __('N/A') ?>
-                                                </td>
-                                            <?php endif ?>
-
-
-                                            <!-- Reason -->
-                                            <td>
-                                                <?php $reason = findReasonById($b->getReasonId()); ?>
-                                                <?php if ($reason): ?>
-                                                    <span class="badge bg-info">
-                                                        <?= htmlspecialchars($reason->getName()) ?>
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="badge bg-secondary"> <?= __('N/A') ?></span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <!-- Child In Kottab -->
-                                            <?php if ($children = childrenNames($b->getId())): ?>
-                                                <td class="text-muted">
-                                                    <?= htmlspecialchars(implode(' - ', $children)) ?>
-                                                </td>
-                                            <?php else: ?>
-                                                <td class="text-muted">
-                                                    <?= __('N/A') ?>
-                                                </td>
-                                            <?php endif ?>
-
-                                            <!-- Actions -->
-                                            <td class="text-end">
-                                                <?php // Totals for the chosen type and year, like the filter itself
-                                                $totals = getSupportTotals([
-                                                    'beneficiary_id' => $b->getId(),
-                                                    'support_id' => $filters['support_id'],
-                                                    'year' => filterYear($filters),
-                                                ]); ?>
-                                                <?php if ($totals): ?>
-                                                    <?php showTotals($totals); ?>
-                                                <?php else: ?>
-                                                    <span class="badge bg-danger"><?= __('not given any') ?></span>
-                                                <?php endif; ?>
-
-                                            </td>
-
-                                        </tr>
-                                    <?php endif ?>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($beneficiaries as $b):
+                                    $children = childrenNames($b->getId());
+                                    $reason = reasonName($b->getReasonId());
+                                    // Totals for the chosen type, source and year, like the filter itself
+                                    $totals = getSupportTotals([
+                                        'beneficiary_id' => $b->getId(),
+                                        'support_id' => $filters['support_id'],
+                                        'source_id' => $filters['source_id'],
+                                        'year' => filterYear($filters),
+                                    ]); ?>
+                                    <?php // A mouse can click the whole row (see index.js); the name is the real link ?>
+                                    <tr data-row-link>
+                                        <td class="text-center select-cell">
+                                            <?php $canMessage = $b->getPhone() && whatsapp_number($b->getPhone()); ?>
+                                            <input class="form-check-input" type="checkbox" name="ids[]" value="<?= $b->getId() ?>"
+                                                data-select-one <?= $canMessage ? '' : 'disabled' ?>
+                                                title="<?= $canMessage ? '' : __('No WhatsApp number with a country code') ?>"
+                                                aria-label="<?= htmlspecialchars(sprintf(__('Select %s'), $b->getFullName())) ?>">
+                                        </td>
+                                        <td><a class="fw-semibold text-reset text-decoration-none"
+                                                href="<?= BASE_URL . beneficiaryPath($b->getId()) ?>"><bdi><?= htmlspecialchars($b->getFullName()) ?></bdi></a></td>
+                                        <td class="text-muted text-nowrap" data-label="<?= __('Phone') ?>"><?php if ($b->getPhone()): ?><bdi dir="ltr"><?= htmlspecialchars($b->getPhone()) ?></bdi><?php endif; ?></td>
+                                        <td data-label="<?= __('Reason') ?>"><?php if ($reason): ?><span class="tag"><?= htmlspecialchars($reason) ?></span><?php endif; ?></td>
+                                        <td class="text-muted" data-label="<?= __('Child In Kottab') ?>"><?= htmlspecialchars(implode(' - ', $children)) ?></td>
+                                        <td data-label="<?= __('Total given') ?>"><?php if ($totals) { showTotals($totals); } else { ?><span class="text-muted"><?= __('not given any') ?></span><?php } ?></td>
+                                    </tr>
                                 <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
-                </div>
-
-
+                            </tbody>
+                        </table>
+                    </div>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
-    </div>
-    <script src="Assets/js/index.js"></script>
+    </main>
+    <?php pageScripts(); ?>
 </body>
 
 </html>

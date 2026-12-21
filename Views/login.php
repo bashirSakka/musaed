@@ -2,22 +2,7 @@
 // Expects $loginError (string|null) from index.php
 $loginError = $loginError ?? null;
 ?>
-<!DOCTYPE html>
-<html lang="<?= $lang ?>" dir="<?= $lang === 'en' ? 'ltr' : 'rtl' ?>">
-
-<head>
-    <meta charset="UTF-8">
-    <title><?= __('Login') ?> · <?= APP_NAME ?></title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link href="<?= BASE_URL ?>/node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="<?= BASE_URL ?>/node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f5f7fa;
-        }
-    </style>
-</head>
-
+<?php pageHead(__('Login')); ?>
 <body class="d-flex align-items-center min-vh-100">
     <div class="container">
         <div class="row justify-content-center">

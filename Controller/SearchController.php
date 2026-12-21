@@ -10,69 +10,39 @@ $pdo = require __DIR__ . '/../Config/db.php';
 require_once BASE_PATH . '/Controller/BeneficiaryController.php';
 require_once BASE_PATH . '/Controller/ChildController.php';
 require_once BASE_PATH . '/Controller/ReasonController.php';
+require_once BASE_PATH . '/Controller/SupportController.php';
+require_once BASE_PATH . '/Components/person_list.php';
 require_once BASE_PATH . '/Config/lang.php';
-
+require_once BASE_PATH . '/Config/phone.php';
 
 $search = $_GET['search'] ?? '';
 
-if (!is_string($search) || $search === '') {
+if (!is_string($search) || trim($search) === '') {
     exit;
 }
+$search = trim($search);
 
-$stmt = $GLOBALS["pdo"]->prepare("
-    SELECT b.*
-    FROM beneficiaries b
-    WHERE b.full_name LIKE ? AND b.deleted_at IS NULL
-    ORDER BY b.created_at DESC
-    LIMIT 20
-");
+// Phone numbers are compared without spaces and punctuation, so 03123456 finds 03-123 456
+$digits = preg_match('/^[\d\s+().\/-]+$/', western_digits($search))
+    ? preg_replace('/\D/', '', western_digits(phone_join('', $search) ?: $search)) : '';
+// 03 123 456 may be saved as +961 3 123 456, so the first zero (or 00) is left out
+if (strlen($digits) >= 4) {
+    $digits = preg_replace('/^00?/', '', $digits);
+}
 
-$stmt->execute(["%$search%"]);
-$beneficiaries = $stmt->fetchAll(PDO::FETCH_OBJ);
+$sql = "SELECT b.* FROM beneficiaries b WHERE b.deleted_at IS NULL AND (b.full_name LIKE ?";
+$params = ["%$search%"];
+if ($digits !== '') {
+    $sql .= " OR REGEXP_REPLACE(b.phone, '[^0-9]', '') LIKE ?";
+    $params[] = "%$digits%";
+}
+$stmt = $GLOBALS["pdo"]->prepare("$sql) ORDER BY b.full_name, b.id LIMIT 20");
+$stmt->execute($params);
+$beneficiaries = $stmt->fetchAll(PDO::FETCH_CLASS, Beneficiary::class);
 
 if (!$beneficiaries) {
     echo '<p class="text-muted">' . htmlspecialchars(__('No beneficiaries found')) . '</p>';
     exit;
 }
 
-foreach ($beneficiaries as $b):
-    ?>
-    <div class="col-lg-4 col-md-6 mb-3">
-        <div class="card card-hover shadow-sm h-100">
-            <div class="card-body">
-                <h5 class="fw-bold mb-2">
-                    <?= htmlspecialchars($b->full_name) ?>
-                </h5>
-
-                <?php if ($children = childrenNames((int) $b->id)): ?>
-                    <p class="text-muted mb-2">
-                        <?= __('child name') ?>:
-                        <span class="badge bg-danger">
-                            <?= htmlspecialchars(implode(' - ', $children)) ?>
-                        </span>
-                    </p>
-                <?php endif; ?>
-
-                <p class="text-muted mb-2">
-                    <?= htmlspecialchars(reasonName($b->reason_id) ?? '-') ?>
-                </p>
-
-                <p class="text-muted mb-2">
-                    <?= htmlspecialchars($b->created_at) ?>
-                </p>
-
-                <?php if (!empty($b->notes)): ?>
-                    <span class="badge bg-success mt-2">
-                        <?= htmlspecialchars($b->notes) ?>
-                    </span>
-                <?php endif; ?>
-            </div>
-
-            <div class="card-footer bg-white border-0">
-                <a href="<?= BASE_URL ?>/view_beneficiary?id=<?= (int) $b->id ?>" class="btn btn-sm btn-outline-primary w-100">
-                    <?= __('View Details') ?>
-                </a>
-            </div>
-        </div>
-    </div>
-<?php endforeach; ?>
+personList($beneficiaries);

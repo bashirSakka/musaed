@@ -7,9 +7,9 @@ A bilingual (Arabic/English) admin dashboard for tracking charitable aid — man
 Musaed (مساعد, Arabic for "helper"; formerly Furqan) is a lightweight, framework-free PHP MVC application backed by MySQL. It lets an administrator:
 
 - Add, view, and manage **beneficiaries** (name, phone, notes, whether the beneficiary is a child enrolled in a *kottab*/Quran school, etc.)
-- Record **support** given to beneficiaries (type, amount, date)
+- Record **support** given to beneficiaries (type, amount, date, and the source it came from)
 - Maintain a list of **support reasons**
-- Filter and search beneficiaries by reason, support type, or date
+- Filter and search beneficiaries by reason, support type, source, or date
 - Correct or delete support records, archive beneficiaries, and restore either one
 - Link parents and children, see totals per support type, and see who changed what
 - Switch the UI language between Arabic (default, RTL) and English (LTR)
@@ -32,14 +32,17 @@ Furqan1/
 │   ├── BeneficiaryController.php   # CRUD for beneficiaries, pagination, name-dup check
 │   ├── SupportController.php       # Add/list support given to beneficiaries
 │   ├── ReasonController.php        # CRUD for support reasons
+│   ├── SourceController.php        # Sources: who the support came from
 │   ├── DeleteController.php        # Archive/delete and restore
 │   ├── ChildController.php         # Parent/child links
 │   ├── ActivityController.php      # History of changes
 │   ├── FilteringController.php     # Filter beneficiaries by reason/support/date
+│   ├── MessageController.php       # People picked on the reports page for a WhatsApp message
 │   └── SearchController.php        # AJAX-style beneficiary name search
 ├── Model/
 │   ├── Beneficiary.php
 │   ├── Reason.php
+│   ├── Source.php
 │   ├── Support.php
 │   └── SupportRecord.php           # Plain PDO fetch-class models
 ├── Views/
@@ -48,18 +51,22 @@ Furqan1/
 │   ├── add_beneficiary.php
 │   ├── view_beneficiary.php
 │   ├── archive.php
-│   └── filtering.php
+│   ├── filtering.php
+│   └── message.php          # One WhatsApp message to the people ticked on the reports page
 ├── Components/
-│   ├── navbar.php           # Bootstrap navbar, logo, archive and settings links, language switch
+│   ├── navbar.php           # Main menu, language switch, log out
+│   ├── page_head.php        # Shared <head>, stylesheets (right-to-left for Arabic) and scripts
+│   ├── person_list.php      # List of people on the dashboard and in search results
 │   └── form_parts.php       # Form fields shared by several pages
 ├── Config/
 │   ├── db.php                # PDO MySQL connection
+│   ├── phone.php              # Country codes for the phone field and WhatsApp links
 │   ├── lang.php               # Language selection / __() translator
 │   └── global_path.php        # BASE_URL / BASE_PATH constants
 ├── Lang/
 │   ├── en.php                 # English translation strings
 │   └── ar.php                  # Arabic translation strings
-└── Assets/                    # Static assets (CSS/JS/images)
+└── Assets/                    # css/app.css (shared styles) and js/index.js
 ```
 
 ## Routing
@@ -73,6 +80,7 @@ Furqan1/
 | `/add_beneficiary` | `Views/add_beneficiary.php` |
 | `/view_beneficiary` | `Views/view_beneficiary.php` |
 | `/filtering` | `Views/filtering.php` |
+| `/message` | `Views/message.php` (reached from the reports page with `?ids[]=…`) |
 | `/archive` | `Views/archive.php` (archived people, with restore) |
 | `/login` | `Views/login.php` (the only page open without signing in) |
 | `/logout` | POST only; signs out |
@@ -89,7 +97,8 @@ The app connects to a MySQL database via PDO, named `furqan` unless configured o
 - `beneficiary_children` — parent/child links by id, or just the child's name when they have no record
 - `support_reason` — reasons support is given
 - `supports` — types of support and the unit their amounts are counted in (set it in Settings)
-- `beneficiary_supports` — links a beneficiary + support + reason + amount + date given, `deleted_at` when deleted
+- `support_sources` — who support came from, such as a donor or organization (managed in Settings)
+- `beneficiary_supports` — links a beneficiary + support + reason + source (optional) + amount + date given, `deleted_at` when deleted
 - `activity_log` — who added, changed, archived or restored what, and when
 - `users` — admin accounts (hashed passwords, failed-login lockout)
 
@@ -99,10 +108,21 @@ The app connects to a MySQL database via PDO, named `furqan` unless configured o
 2. Create an empty database: `mysql -u root -p -e "CREATE DATABASE furqan CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci"`. Load the tables: `mysql -u root -p furqan < database/schema.sql`, then optionally `mysql -u root -p furqan < database/seed.sql` for the default reasons and support types.
    - Already have a `furqan` database? Run `mysql -u root -p furqan < database/migrations/001_add_users.sql` instead to add the `users` table.
    - Updating from a version that had `child_in_kottab`? Back up first (`mysqldump -u root -p furqan > backup.sql`), then run `mysql -u root -p furqan < database/migrations/002_data_flow.sql` once.
+   - Updating from a version without support sources? Back up the same way, then run `mysql -u root -p furqan < database/migrations/003_support_sources.sql` once.
 3. Create the first admin account: `php bin/create_user.php admin` (asks for a password, at least 10 characters). Run it again with the same username to reset a password.
 4. Database credentials default to `root` with no password on `localhost`; override them with the `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASS` environment variables, or with `Config/config.local.php` (see below).
 5. Ensure `.htaccess`/mod_rewrite is enabled in Apache (`AllowOverride All`).
 6. Visit `http://localhost/Furqan1/` and sign in.
+
+### Adding a country code to old phone numbers
+
+WhatsApp links only work for numbers with a country code. For numbers saved without one, run this once, with your own code instead of `961`:
+
+1. Preview the changes; nothing is saved: `php bin/add_country_code.php 961`
+2. Back up: `mysqldump -u root -p --result-file=../furqan-backup.sql furqan` (this saves it outside the project folder, because it holds personal data)
+3. Save: `php bin/add_country_code.php 961 --apply`
+
+Numbers that already have a code are left alone. Unclear ones, such as two numbers in one field, are listed so you can fix them in the app. The old number stays in each person's history.
 
 ## Deployment
 

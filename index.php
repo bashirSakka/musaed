@@ -4,6 +4,9 @@ require_once 'Config/auth.php';
 start_secure_session();
 
 require_once 'Config/lang.php';
+require_once 'Config/phone.php';
+require_once 'Components/page_head.php';
+require_once 'Components/person_list.php';
 require_once 'Components/navbar.php';
 require_once 'Components/form_parts.php';
 require_once 'Controller/AuthController.php';
@@ -12,8 +15,10 @@ require_once 'Controller/BeneficiaryController.php';
 require_once 'Controller/ChildController.php';
 require_once 'Controller/SupportController.php';
 require_once 'Controller/ReasonController.php';
+require_once 'Controller/SourceController.php';
 require_once 'Controller/DeleteController.php';
 require_once 'Controller/FilteringController.php';
+require_once 'Controller/MessageController.php';
 
 $pdo = require 'Config/db.php';
 
@@ -71,6 +76,7 @@ $routes = [
     '/add_beneficiary' => 'Views/add_beneficiary.php',
     '/view_beneficiary' => 'Views/view_beneficiary.php',
     '/filtering' => 'Views/filtering.php',
+    '/message' => 'Views/message.php',
     '/archive' => 'Views/archive.php'
 ];
 

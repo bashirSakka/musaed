@@ -1,0 +1,211 @@
+/* Shared by every page, loaded after Bootstrap by pageHead() in Components/page_head.php.
+   Use logical properties (margin-inline-start, not margin-left) so Arabic and English both work. */
+
+:root {
+  --app-bg: #f5f7fa;
+  --app-border: #dfe4ea;
+  --app-tag-bg: #e9eef5;
+  --app-tag-text: #2b3a4d;
+}
+
+body {
+  background-color: var(--app-bg);
+}
+
+/* Title of the page, with its main action on the other side */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header h1,
+.page-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.card {
+  --bs-card-border-color: var(--app-border);
+}
+
+/* Neutral label for names, reasons and totals. Green and red are kept for success and danger. */
+.tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem;
+  border-radius: 1rem;
+  background-color: var(--app-tag-bg);
+  color: var(--app-tag-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow-wrap: break-word; /* not "anywhere": table columns would shrink to one letter */
+}
+
+a.tag {
+  text-decoration: none;
+}
+
+a.tag:hover {
+  background-color: #d8e1ec;
+}
+
+/* Icon with no text: keep it big enough to tap */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+}
+
+/* Arrows that mean back or forward point the other way in Arabic */
+[dir="rtl"] .flip-rtl {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* Main menu: the current page is underlined as well as brighter */
+.navbar-dark .nav-link {
+  --bs-nav-link-color: #fff;
+  --bs-navbar-active-color: #fff;
+}
+
+.navbar-dark .nav-link.active {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+/* A few numbers side by side, also on phones */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 0;
+}
+
+.stats dt {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* One person in a list: details on one side, phone and last support on the other */
+.person-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.person-main {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.person-main .stretched-link {
+  margin-inline-end: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.person-side {
+  flex: 0 0 13rem;
+}
+
+@media (max-width: 575.98px) {
+  .person-side {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+}
+
+tr[data-row-link] {
+  cursor: pointer;
+}
+
+/* On phones each table row becomes a block: the first cell is its title, the others show their
+   column name from data-label. Empty cells are left out. */
+@media (max-width: 767.98px) {
+  .table-stack,
+  .table-stack tbody,
+  .table-stack tr,
+  .table-stack td {
+    display: block;
+  }
+
+  .table-stack thead {
+    display: none;
+  }
+
+  .table-stack tr {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .table-stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table-stack td {
+    padding: 0.125rem 0;
+    border: 0;
+  }
+
+  .table-stack td:empty {
+    display: none;
+  }
+
+  .table-stack td[data-label]::before {
+    content: attr(data-label) ": ";
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+  }
+}
+
+/* Support history: one table per year, so fixed widths keep the columns in line */
+@media (min-width: 768px) {
+  .support-table {
+    table-layout: fixed;
+  }
+}
+
+/* Country code and number: always in this order, also in Arabic */
+.phone-fields {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.phone-fields select {
+  flex: 0 1 12rem;
+  min-width: 6.5rem;
+}
+
+.phone-fields input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+/* Reports page: on phones the tick box sits beside the name instead of above it */
+@media (max-width: 767.98px) {
+  .table-stack td.select-cell {
+    float: inline-end;
+    padding-inline-start: 0.75rem;
+  }
+}

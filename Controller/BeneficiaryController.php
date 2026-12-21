@@ -1,7 +1,7 @@
 <?php
 include_once __DIR__ . '/../Model/Beneficiary.php';
 
-$perPage = 9;
+$perPage = 20;
 $GLOBALS["perPage"] = $perPage;
 function getBeneficiariesCount()
 {
@@ -37,7 +37,7 @@ function readBeneficiaryInput(?Beneficiary $current = null): array
 {
     $values = [
         'full_name' => trim($_POST['full_name'] ?? ''),
-        'phone' => trim($_POST['phone'] ?? ''),
+        'phone' => phone_join($_POST['phone_code'] ?? '', $_POST['phone'] ?? ''),
         'reason_id' => (int) ($_POST['reason_id'] ?? 0),
         'notes' => str_replace("\r\n", "\n", trim($_POST['personal_notes'] ?? '')),
     ];
@@ -76,7 +76,8 @@ function addBeneficiaries()
         redirect_with_errors($errors, '/add_beneficiary', 'add_beneficiary');
     }
 
-    in_transaction(function () use ($values, $hasChild, $childId, $childName) {
+    $id = 0;
+    in_transaction(function () use ($values, $hasChild, $childId, $childName, &$id) {
         $GLOBALS["pdo"]->prepare("INSERT INTO beneficiaries (full_name, phone, reason_id, notes, created_at)
                                   VALUES (?, ?, ?, ?, NOW())")
             ->execute([$values['full_name'], $values['phone'] ?: null, $values['reason_id'], $values['notes'] ?: null]);
@@ -88,7 +89,7 @@ function addBeneficiaries()
         }
     });
 
-    redirect_with_success("Beneficiary added successfully.", '/add_beneficiary');
+    redirect_with_success("Beneficiary added successfully.", beneficiaryPath($id));
 }
 
 function updateBeneficiary(Beneficiary $ben)

@@ -9,21 +9,21 @@ function addReason()
 
     $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO support_reason (name) VALUES (:name)");
     $stmt->execute([':name' => $name]);
-    header("Location:" . BASE_URL . "/settings");
-    exit;
+    redirect_with_success('Saved.', '/settings');
 }
 
-// Names of reasons and support types must be filled in and unique
+// Names of reasons, support types and sources must be filled in and unique
 function checkSettingName(string $table, string $name, int $exceptId = 0): void
 {
+    $path = ['supports' => '/settings?tab=types', 'support_sources' => '/settings?tab=sources'][$table] ?? '/settings';
     if ($name === '') {
-        redirect_with_errors(["Name is required."], '/settings');
+        redirect_with_errors(["Name is required."], $path);
     }
     if (too_long($name)) {
-        redirect_with_errors(["Text is too long."], '/settings');
+        redirect_with_errors(["Text is too long."], $path);
     }
     if (value_taken($table, 'name', $name, $exceptId)) {
-        redirect_with_errors(["This name already exists."], '/settings');
+        redirect_with_errors(["This name already exists."], $path);
     }
 }
 
@@ -36,8 +36,7 @@ function updateReason()
 
     $stmt = $GLOBALS["pdo"]->prepare("UPDATE support_reason SET name=:name WHERE id=:id");
     $stmt->execute([':id' => $id, ':name' => $name]);
-    header("Location:" . BASE_URL . "/settings");
-    exit;
+    redirect_with_success('Saved.', '/settings');
 }
 
 

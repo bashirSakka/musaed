@@ -17,6 +17,28 @@ function confirmNameBox(array $old, int $exceptId = 0): void
     <?php
 }
 
+// Country code and number, used by the add and edit forms. $saved is the number in the database, if any.
+function phoneFields(array $old, string $saved = ''): void
+{
+    [$code, $number] = $saved !== '' ? phone_parts($saved) : [default_country_code(), ''];
+    if (isset($old['phone'])) { // show again what was typed
+        [$code, $number] = [$old['phone_code'] ?? '', $old['phone']];
+    }
+    ?>
+    <div class="phone-fields" dir="ltr">
+        <select name="phone_code" class="form-select" aria-label="<?= __('Country code') ?>">
+            <option value=""><?= __('No code') ?></option>
+            <?php foreach (COUNTRY_CODES as $value => [$ar, $en]): ?>
+                <option value="<?= $value ?>" <?= (string) $value === $code ? 'selected' : '' ?>>+<?= $value ?> <?= $GLOBALS['lang'] === 'ar' ? $ar : $en ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input type="tel" name="phone" id="phone" maxlength="50" class="form-control"
+            value="<?= htmlspecialchars($number) ?>" placeholder="<?= __('Optional') ?>" aria-describedby="phone_help">
+    </div>
+    <div class="form-text" id="phone_help"><?= __('WhatsApp needs the country code. If yours is not in the list, type the number starting with +.') ?></div>
+    <?php
+}
+
 // Pick the child's own record, or type a name when there is none
 function childFields(array $old = [], int $parentId = 0): void
 {
@@ -36,13 +58,13 @@ function childFields(array $old = [], int $parentId = 0): void
     <?php
 }
 
-// The add and edit support forms share these fields
-function supportFields(array $old = []): void
+// The add and edit support forms share these fields. Both are on one page, so $form keeps the ids apart.
+function supportFields(string $form, array $old = []): void
 {
     ?>
     <div class="mb-3">
-        <label class="form-label"><?= __('Type') ?></label>
-        <select name="support_id" class="form-select" required>
+        <label class="form-label" for="<?= $form ?>_support"><?= __('Type') ?></label>
+        <select name="support_id" id="<?= $form ?>_support" class="form-select" required>
             <?php foreach (getSupports() as $t): ?>
                 <option value="<?= $t->getId() ?>" <?= ($old['support_id'] ?? '') == $t->getId() ? 'selected' : '' ?>>
                     <?= htmlspecialchars($t->getName() . ($t->getUnit() ? ' (' . $t->getUnit() . ')' : '')) ?>
@@ -51,12 +73,25 @@ function supportFields(array $old = []): void
         </select>
     </div>
     <div class="mb-3">
-        <label class="form-label"><?= __('Date') ?></label>
-        <input type="date" name="date" class="form-control" value="<?= htmlspecialchars($old['date'] ?? '') ?>" required>
+        <label class="form-label" for="<?= $form ?>_source"><?= __('Source') ?></label>
+        <select name="source_id" id="<?= $form ?>_source" class="form-select">
+            <option value=""><?= __('Not specified') ?></option>
+            <?php foreach (getSources() as $s): ?>
+                <option value="<?= $s->getId() ?>" <?= ($old['source_id'] ?? '') == $s->getId() ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($s->getName()) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <div class="form-text"><?= __('Who the support came from. Sources are added in Settings.') ?></div>
     </div>
     <div class="mb-3">
-        <label class="form-label"><?= __('Amount') ?></label>
-        <input type="text" name="amount" class="form-control" inputmode="decimal"
+        <label class="form-label" for="<?= $form ?>_date"><?= __('Date') ?></label>
+        <input type="date" name="date" id="<?= $form ?>_date" class="form-control"
+            value="<?= htmlspecialchars($old['date'] ?? date('Y-m-d')) ?>" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="<?= $form ?>_amount"><?= __('Amount') ?></label>
+        <input type="text" name="amount" id="<?= $form ?>_amount" class="form-control" inputmode="decimal"
             value="<?= htmlspecialchars($old['amount'] ?? '') ?>" required>
     </div>
     <?php

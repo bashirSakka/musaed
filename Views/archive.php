@@ -1,24 +1,17 @@
 <?php $archived = getArchivedBeneficiaries(); ?>
-<!DOCTYPE html>
-<html lang="<?= $lang ?>" dir="<?= $lang === 'en' ? 'ltr' : 'rtl' ?>">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= __('Archive') ?> · <?= APP_NAME ?></title>
-    <link href="node_modules/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="node_modules/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet">
-</head>
-
+<?php pageHead(__('Archive')); ?>
 <body>
     <?php genNav() ?>
-    <div class="container mt-4">
-        <h2><?= __('Archived people') ?></h2>
+    <main class="container py-4">
+        <div class="page-header">
+            <h1><?= __('Archived people') ?></h1>
+        </div>
         <?php show_messages(); ?>
         <?php if (!$archived): ?>
             <p class="text-muted"><?= __('The archive is empty.') ?></p>
         <?php else: ?>
-            <table class="table align-middle">
+            <div class="card shadow-sm table-responsive">
+            <table class="table align-middle mb-0 table-stack">
                 <thead>
                     <tr>
                         <th><?= __('Full Name') ?></th>
@@ -33,8 +26,8 @@
                             <td>
                                 <a href="<?= BASE_URL . beneficiaryPath($b->getId()) ?>"><?= htmlspecialchars($b->getFullName()) ?></a>
                             </td>
-                            <td><?= htmlspecialchars($b->getPhone() ?? '-') ?></td>
-                            <td><?php showTotals(getSupportTotals(['beneficiary_id' => $b->getId()])); ?></td>
+                            <td data-label="<?= __('Phone') ?>"><bdi dir="ltr"><?= htmlspecialchars($b->getPhone() ?? '-') ?></bdi></td>
+                            <td data-label="<?= __('Total given') ?>"><?php showTotals(getSupportTotals(['beneficiary_id' => $b->getId()])); ?></td>
                             <td>
                                 <form method="POST" action="<?= BASE_URL . beneficiaryPath($b->getId()) ?>"><?= csrf_field() ?>
                                     <button class="btn btn-sm btn-outline-primary" name="action" value="restore_beneficiary">
@@ -46,8 +39,10 @@
                     <?php endforeach; ?>
                 </tbody>
             </table>
+            </div>
         <?php endif; ?>
-    </div>
+    </main>
+    <?php pageScripts(); ?>
 </body>
 
 </html>

@@ -18,13 +18,17 @@ function getFilteredBeneficiaries(array $filters)
         $params[] = (int) $filters['reason_id'];
     }
 
-    // Support type and year must match the same record. Without a year, every year counts.
+    // Support type, source and year must match the same record. Without a year, every year counts.
     $year = filterYear($filters);
-    if (!empty($filters['support_id']) || $year) {
+    if (!empty($filters['support_id']) || !empty($filters['source_id']) || $year) {
         $exists = "SELECT 1 FROM beneficiary_supports bs WHERE bs.beneficiary_id = b.id AND bs.deleted_at IS NULL";
         if (!empty($filters['support_id'])) {
             $exists .= " AND bs.support_id = ?";
             $params[] = (int) $filters['support_id'];
+        }
+        if (!empty($filters['source_id'])) {
+            $exists .= " AND bs.source_id = ?";
+            $params[] = (int) $filters['source_id'];
         }
         if ($year) {
             $exists .= " AND YEAR(bs.date_given) = ?";
