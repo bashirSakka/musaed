@@ -1,0 +1,9 @@
+---
+# cPanel > Git Version Control > Manage > Pull or Deploy > "Deploy HEAD Commit" runs these.
+# Copies the app into the live folder. Files that exist only on the server
+# (Config/config.local.php, backups/) are left alone, and nothing there is deleted.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/herexvpv/demos.hereisbashir.tech/musaed/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /usr/bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='docs/' --exclude='tests/' --exclude='Config/config.local.php' --exclude='backups/' ./ $DEPLOYPATH
