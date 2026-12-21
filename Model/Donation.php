@@ -8,6 +8,7 @@ class Donation
     public ?string $support_unit = null;
     public ?string $beneficiary_name = null; // empty unless the gift is for one person
     public ?string $created_by_name = null;
+    public ?string $updated_by_name = null; // who last changed, deleted or restored it
     private int $id;
     private int $source_id;
     private int $support_id;
@@ -59,6 +60,11 @@ class Donation
     public function getCreatedAt(): string
     {
         return $this->created_at;
+    }
+
+    public function getUpdatedAt(): ?string
+    {
+        return $this->updated_at;
     }
 
     public function isDeleted(): bool

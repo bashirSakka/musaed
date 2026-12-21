@@ -99,7 +99,7 @@ function supportSummary(SupportRecord $record): string
 
 /**
  * Total given per support type. Types are never added together because their units differ.
- * Filters (all optional): beneficiary_id, support_id, source_id, year, month.
+ * Filters (all optional): beneficiary_id, support_id, source_id, year, month, date_from, date_to.
  * Returns rows of name, unit, total, records.
  */
 function getSupportTotals(array $filters = []): array
@@ -120,6 +120,9 @@ function getSupportTotals(array $filters = []): array
             $params[] = (int) $filters[$key];
         }
     }
+    [$dateSql, $dateParams] = date_range_sql('bs.date_given', $filters['date_from'] ?? null, $filters['date_to'] ?? null);
+    $sql .= $dateSql;
+    array_push($params, ...$dateParams);
     $stmt = $GLOBALS["pdo"]->prepare($sql . " GROUP BY s.id, s.name, s.unit ORDER BY s.name");
     $stmt->execute($params);
     return $stmt->fetchAll();

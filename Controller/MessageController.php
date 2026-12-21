@@ -27,7 +27,7 @@ function getMessageRecipients(array $ids): array
 function messageBackLink(string $from): string
 {
     parse_str($from, $filters);
-    $keep = array_intersect_key($filters, array_flip(['reason_id', 'support_id', 'source_id', 'search', 'has_child', 'date']));
+    $keep = array_intersect_key($filters, array_flip(['reason_id', 'support_id', 'source_id', 'search', 'has_child', 'date', 'from', 'to']));
     $keep = array_filter($keep, 'is_string');
     return BASE_URL . '/filtering' . ($keep ? '?' . http_build_query($keep) : '');
 }

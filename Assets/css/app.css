@@ -209,3 +209,15 @@ tr[data-row-link] {
     padding-inline-start: 0.75rem;
   }
 }
+
+/* Printable downloads: keep the table on the page and repeat its header on each sheet */
+@media print {
+  .print-page table { font-size: 10pt; }
+  .print-page thead { display: table-header-group; }
+  .print-page tr { break-inside: avoid; }
+}
+
+/* Lets a flex item shrink below its content (long names, date fields) */
+.min-w-0 {
+  min-width: 0;
+}

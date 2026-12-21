@@ -3,7 +3,7 @@ RewriteEngine On
 
 # Block direct access to internal folders and files (code, config, database, git history).
 # Only index.php, the search endpoint and static assets are served directly.
-RewriteRule ^(\.git|Config|Model|Lang|Components|Views|database|bin)(/|$) - [F,L]
+RewriteRule ^(\.git|Config|Model|Lang|Components|Views|database|bin|backups|tests)(/|$) - [F,L]
 RewriteRule ^Controller/(?!SearchController\.php$) - [F,L]
 RewriteRule (^|/)(\.gitignore|\.htaccess|README\.md)$ - [F,L]
 RewriteRule \.sql$ - [F,L]

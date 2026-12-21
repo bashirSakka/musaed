@@ -11,6 +11,9 @@
 .env.*
 Config/config.local.php
 
+# Copies of the database saved before a restore (Settings > Backups)
+backups/
+
 # OS / editor
 Thumbs.db
 desktop.ini

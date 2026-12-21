@@ -97,3 +97,53 @@ function supportFields(string $form, array $old = []): void
     </div>
     <?php
 }
+
+// From and To date fields for a GET filter form, with quick links (this month, last year ...).
+// The links keep the page's other filters. $small: the compact look of the donations filters.
+function dateRangeFields(?string $from, ?string $to, bool $small = false): void
+{
+    $size = $small ? ' form-control-sm' : '';
+    $label = $small ? 'form-label small' : 'form-label fs-6';
+    $query = array_filter($_GET, 'is_string');
+    unset($query['page'], $query['date'], $query['year'], $query['lang']);
+    ?>
+    <fieldset class="date-range">
+        <legend class="<?= $small ? 'visually-hidden' : $label . ' mb-1' ?>"><?= __('Dates') ?></legend>
+        <div class="d-flex gap-2 <?= $small ? '' : 'flex-column' ?>">
+            <div class="flex-fill min-w-0">
+                <label class="<?= $small ? $label : 'small text-muted' ?>" for="filter_from"><?= __('From') ?></label>
+                <input type="date" name="from" id="filter_from" class="form-control<?= $size ?>" min="1900-01-01" max="2100-12-31"
+                    value="<?= htmlspecialchars($from ?? '') ?>" title="<?= __('From') ?>">
+            </div>
+            <div class="flex-fill min-w-0">
+                <label class="<?= $small ? $label : 'small text-muted' ?>" for="filter_to"><?= __('To') ?></label>
+                <input type="date" name="to" id="filter_to" class="form-control<?= $size ?>" min="1900-01-01" max="2100-12-31"
+                    value="<?= htmlspecialchars($to ?? '') ?>" title="<?= __('To') ?>">
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-1 mt-1 small">
+            <?php foreach (date_range_presets() as $name => [$f, $t]): ?>
+                <a class="badge rounded-pill <?= $f === $from && $t === $to ? 'text-bg-primary' : 'text-bg-light border' ?> text-decoration-none"
+                    href="?<?= htmlspecialchars(http_build_query(['from' => $f, 'to' => $t] + $query)) ?>"><?= __($name) ?></a>
+            <?php endforeach; ?>
+        </div>
+    </fieldset>
+    <?php
+}
+
+// Download buttons for what a page lists: CSV, Excel and a printable page (saved as PDF from the print window).
+// $report is a key of EXPORT_REPORTS; the page's filters go along in the link.
+function exportButtons(string $report): void
+{
+    $query = array_filter($_GET, 'is_string');
+    unset($query['page'], $query['tab'], $query['lang']);
+    $link = fn(string $format) => htmlspecialchars(BASE_URL . '/export?' . http_build_query(['report' => $report, 'format' => $format] + $query));
+    ?>
+    <div class="btn-group btn-group-sm" role="group" aria-label="<?= __('Download') ?>">
+        <a class="btn btn-outline-secondary" href="<?= $link('csv') ?>"><i class="bi bi-filetype-csv" aria-hidden="true"></i> CSV</a>
+        <a class="btn btn-outline-secondary" href="<?= $link('xlsx') ?>"><i class="bi bi-file-earmark-excel" aria-hidden="true"></i> Excel</a>
+        <a class="btn btn-outline-secondary" href="<?= $link('print') ?>" target="_blank" rel="noopener"
+            title="<?= __('Opens a page to print or save as PDF') ?>"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF</a>
+    </div>
+    <?php
+}

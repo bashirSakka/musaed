@@ -5,6 +5,7 @@ start_secure_session();
 
 require_once 'Config/lang.php';
 require_once 'Config/phone.php';
+require_once 'Config/date_range.php';
 require_once 'Components/page_head.php';
 require_once 'Components/person_list.php';
 require_once 'Components/navbar.php';
@@ -21,6 +22,8 @@ require_once 'Controller/FilteringController.php';
 require_once 'Controller/MessageController.php';
 require_once 'Controller/AdminController.php';
 require_once 'Controller/DonationController.php';
+require_once 'Controller/ExportController.php';
+require_once 'Controller/BackupController.php';
 
 $pdo = require 'Config/db.php';
 
@@ -86,6 +89,7 @@ $routes = [
     '/message' => ['Views/message.php', 'send_messages'],
     '/archive' => ['Views/archive.php', 'archive_people'],
     '/donations' => ['Views/donations.php', 'view_donations'],
+    '/export' => ['Views/export.php', null], // checks the permission of the report asked for
 ];
 
 if (array_key_exists($uri, $routes)) {

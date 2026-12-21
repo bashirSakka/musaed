@@ -7,6 +7,8 @@ include_once __DIR__ . '/../Model/Source.php';
 
 const DONATIONS_PATH = '/donations';
 const DONATION_NOTES_MAX = 1000;
+const DONATIONS_PER_PAGE = 50;
+const DELETED_DONATIONS_SHOWN = 100;
 
 // The permission each action on the donations page needs
 const DONATION_ACTIONS = [
@@ -96,14 +98,40 @@ function readDonationDate(): array
 }
 
 // Send the form back with what was typed. The lines are lists, which redirect_with_errors() leaves out.
-function rejectDonationForm(array $errors, string $form): never
+// $newDonors are names to confirm: the form then shows a box to tick to add them.
+function rejectDonationForm(array $errors, string $form, array $newDonors = []): never
 {
     $_SESSION['old'] = ['form' => $form, 'data' => [
         'date' => is_string($_POST['date'] ?? null) ? $_POST['date'] : '',
         'donation_id' => is_string($_POST['donation_id'] ?? null) ? $_POST['donation_id'] : '',
         'lines' => postedDonationLines() ?: [[]],
+        'new_donors' => $newDonors,
     ]];
     redirect_with_errors($errors, DONATIONS_PATH);
+}
+
+// Names in these lines that are not on the donor list yet, each once
+function unknownDonors(array $values): array
+{
+    $stmt = $GLOBALS['pdo']->prepare("SELECT COUNT(*) FROM support_sources WHERE name = ?");
+    $unknown = [];
+    foreach ($values as $v) {
+        $stmt->execute([$v['donor']]);
+        if (!$stmt->fetchColumn() && !in_array(mb_strtolower($v['donor']), array_map('mb_strtolower', $unknown), true)) {
+            $unknown[] = $v['donor'];
+        }
+    }
+    return $unknown;
+}
+
+// A misspelt name would quietly add a second donor, so a new name is saved only once the box is ticked
+function confirmNewDonors(array $values, string $form): void
+{
+    $unknown = unknownDonors($values);
+    if ($unknown && empty($_POST['confirm_new_donors'])) {
+        rejectDonationForm([sprintf(__('Not on the donor list yet: %s. Check the spelling, or tick the box to add them as new donors.'),
+            implode(__(', '), $unknown))], $form, $unknown);
+    }
 }
 
 // The donor with this name, added to the list first if there is none
@@ -136,6 +164,7 @@ function addDonations(): never
     if ($errors) {
         rejectDonationForm($errors, 'add_donations');
     }
+    confirmNewDonors($values, 'add_donations');
 
     in_transaction(function () use ($date, $values) {
         $insert = $GLOBALS['pdo']->prepare("INSERT INTO donations
@@ -161,6 +190,7 @@ function updateDonation(): never
     if ($errors) {
         rejectDonationForm($errors, 'edit_donation');
     }
+    confirmNewDonors([$v], 'edit_donation');
 
     in_transaction(function () use ($donation, $date, $v) {
         $GLOBALS['pdo']->prepare("UPDATE donations SET source_id = ?, support_id = ?, amount = ?, date_received = ?,
@@ -174,7 +204,10 @@ function updateDonation(): never
 function setDonationDeleted(bool $deleted): never
 {
     $donation = findDonation((int) ($_POST['donation_id'] ?? 0));
-    if ($donation && $donation->isDeleted() !== $deleted) {
+    if (!$donation) {
+        redirect_with_errors(['This record no longer exists.'], DONATIONS_PATH);
+    }
+    if ($donation->isDeleted() !== $deleted) {
         $GLOBALS['pdo']->prepare("UPDATE donations SET deleted_at = " . ($deleted ? "NOW()" : "NULL") . ",
                 updated_by = ?, updated_at = NOW() WHERE id = ?")
             ->execute([current_user()['id'], $donation->getId()]);
@@ -215,12 +248,13 @@ function updateDonor(): never
 }
 
 const DONATION_SELECT = "SELECT d.*, src.name AS donor_name, s.name AS support_name, s.unit AS support_unit,
-        b.full_name AS beneficiary_name, u.username AS created_by_name
+        b.full_name AS beneficiary_name, u.username AS created_by_name, uu.username AS updated_by_name
     FROM donations d
     JOIN support_sources src ON src.id = d.source_id
     JOIN supports s ON s.id = d.support_id
     LEFT JOIN beneficiaries b ON b.id = d.beneficiary_id
-    LEFT JOIN users u ON u.id = d.created_by";
+    LEFT JOIN users u ON u.id = d.created_by
+    LEFT JOIN users uu ON uu.id = d.updated_by";
 
 function findDonation(int $id): ?Donation
 {
@@ -229,7 +263,22 @@ function findDonation(int $id): ?Donation
     return $stmt->fetchObject('Donation') ?: null;
 }
 
-// The conditions for these filters (all optional): source_id, support_id, year, month
+// The donations page's filters read from the query: donor, type and dates. ?year=2026 (links from
+// before date ranges) is that whole year. A value that isn't valid is ignored.
+function donationFilters(array $query): array
+{
+    $query = array_filter($query, 'is_string');
+    $positiveId = fn($v) => ctype_digit((string) $v) && (int) $v > 0 ? (int) $v : null;
+    [$from, $to] = date_range_from_query($query, 'year');
+    return [
+        'source_id' => $positiveId($query['source_id'] ?? ''),
+        'support_id' => $positiveId($query['support_id'] ?? ''),
+        'date_from' => $from,
+        'date_to' => $to,
+    ];
+}
+
+// The conditions for these filters (all optional): source_id, support_id, year, month, date_from, date_to
 function donationFilterSql(array $filters, string $alias = 'd'): array
 {
     $sql = '';
@@ -245,17 +294,35 @@ function donationFilterSql(array $filters, string $alias = 'd'): array
             $params[] = (int) $filters[$key];
         }
     }
-    return [$sql, $params];
+    [$dateSql, $dateParams] = date_range_sql("$alias.date_received", $filters['date_from'] ?? null, $filters['date_to'] ?? null);
+    return [$sql . $dateSql, array_merge($params, $dateParams)];
 }
 
-// Newest first: the current donations, or the deleted ones
-function getDonations(array $filters = [], bool $deleted = false): array
+// One page of the current donations, newest first; with no page, all of them (for downloads)
+function getDonations(array $filters, ?int $page): array
 {
     [$where, $params] = donationFilterSql($filters);
-    $stmt = $GLOBALS['pdo']->prepare(DONATION_SELECT . " WHERE d.deleted_at IS " . ($deleted ? "NOT NULL" : "NULL") . $where
-        . " ORDER BY d.date_received DESC, d.id DESC LIMIT 1000");
+    $limit = $page !== null ? " LIMIT " . DONATIONS_PER_PAGE . " OFFSET " . (($page - 1) * DONATIONS_PER_PAGE) : '';
+    $stmt = $GLOBALS['pdo']->prepare(DONATION_SELECT . " WHERE d.deleted_at IS NULL" . $where
+        . " ORDER BY d.date_received DESC, d.id DESC" . $limit);
     $stmt->execute($params);
     return $stmt->fetchAll(PDO::FETCH_CLASS, 'Donation');
+}
+
+// How many current donations match these filters, or how many are deleted
+function countDonations(array $filters = [], bool $deleted = false): int
+{
+    [$where, $params] = donationFilterSql($filters);
+    $stmt = $GLOBALS['pdo']->prepare("SELECT COUNT(*) FROM donations d WHERE d.deleted_at IS " . ($deleted ? "NOT NULL" : "NULL") . $where);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn();
+}
+
+// The most recently deleted donations
+function getDeletedDonations(): array
+{
+    return $GLOBALS['pdo']->query(DONATION_SELECT . " WHERE d.deleted_at IS NOT NULL
+        ORDER BY d.deleted_at DESC, d.id DESC LIMIT " . DELETED_DONATIONS_SHOWN)->fetchAll(PDO::FETCH_CLASS, 'Donation');
 }
 
 // Total received per support type, in the same shape as getSupportTotals(), so showTotals() can print it
@@ -270,20 +337,26 @@ function getDonationTotals(array $filters = []): array
 }
 
 /**
- * Per support type: received from donors, given to people, and what is left.
- * Given counts every support record, also those from before donations were recorded here.
+ * Per support type: received from donors, given to people, and what is left, between these dates (both optional).
+ * Given counts support records from the date of the first donation on: support given before
+ * donations were recorded here came from money that was never entered, so it would only make the balance negative.
  */
-function getDonationBalance(?int $year = null): array
+function getDonationBalance(?string $from = null, ?string $to = null): array
 {
-    $yearSql = fn(string $column) => $year ? " AND YEAR($column) = " . (int) $year : '';
-    return $GLOBALS['pdo']->query("SELECT s.name, s.unit, COALESCE(r.total, 0) AS received, COALESCE(g.total, 0) AS given
+    [$receivedSql, $receivedParams] = date_range_sql('date_received', $from, $to);
+    [$givenSql, $givenParams] = date_range_sql('date_given', $from, $to);
+    $stmt = $GLOBALS['pdo']->prepare("SELECT s.name, s.unit, COALESCE(r.total, 0) AS received, COALESCE(g.total, 0) AS given
         FROM supports s
         LEFT JOIN (SELECT support_id, SUM(amount) AS total FROM donations
-                   WHERE deleted_at IS NULL" . $yearSql('date_received') . " GROUP BY support_id) r ON r.support_id = s.id
+                   WHERE deleted_at IS NULL" . $receivedSql . " GROUP BY support_id) r ON r.support_id = s.id
         LEFT JOIN (SELECT support_id, SUM(amount) AS total FROM beneficiary_supports
-                   WHERE deleted_at IS NULL" . $yearSql('date_given') . " GROUP BY support_id) g ON g.support_id = s.id
+                   WHERE deleted_at IS NULL" . $givenSql . "
+                     AND date_given >= (SELECT MIN(date_received) FROM donations WHERE deleted_at IS NULL)
+                   GROUP BY support_id) g ON g.support_id = s.id
         WHERE r.total IS NOT NULL OR g.total IS NOT NULL
-        ORDER BY s.name")->fetchAll();
+        ORDER BY s.name");
+    $stmt->execute(array_merge($receivedParams, $givenParams));
+    return $stmt->fetchAll();
 }
 
 // Every donor, with how many donations they made and the date of the latest
@@ -292,11 +365,4 @@ function getDonors(): array
     return $GLOBALS['pdo']->query("SELECT src.*, COUNT(d.id) AS donations, MAX(d.date_received) AS last_donation
         FROM support_sources src LEFT JOIN donations d ON d.source_id = src.id AND d.deleted_at IS NULL
         GROUP BY src.id ORDER BY src.name")->fetchAll(PDO::FETCH_CLASS, 'Source');
-}
-
-// Years that have donations, newest first, for the filter
-function donationYears(): array
-{
-    return $GLOBALS['pdo']->query("SELECT DISTINCT YEAR(date_received) FROM donations
-        WHERE deleted_at IS NULL ORDER BY 1 DESC")->fetchAll(PDO::FETCH_COLUMN);
 }

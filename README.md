@@ -9,7 +9,9 @@ Musaed (مساعد, Arabic for "helper"; formerly Furqan) is a lightweight, fram
 - Add, view, and manage **beneficiaries** (name, phone, notes, whether the beneficiary is a child enrolled in a *kottab*/Quran school, etc.)
 - Record **support** given to beneficiaries (type, amount, date, and the source it came from)
 - Maintain a list of **support reasons**
-- Filter and search beneficiaries by reason, support type, source, or date
+- Filter and search beneficiaries by reason, support type, source, or a date range (a month, a year, or any two dates)
+- Download the reports and donations lists as CSV, Excel, or a printable page saved as PDF
+- Download a backup of the whole database and restore one (Settings > Backups, Super admins only)
 - Correct or delete support records, archive beneficiaries, and restore either one
 - Link parents and children, see totals per support type, and see who changed what
 - Switch the UI language between Arabic (default, RTL) and English (LTR)
@@ -39,6 +41,9 @@ Furqan1/
 │   ├── FilteringController.php     # Filter beneficiaries by reason/support/date
 │   ├── MessageController.php       # People picked on the reports page for a WhatsApp message
 │   ├── AdminController.php         # Admins and roles (Settings, Super admins only)
+│   ├── DonationController.php      # Donations, donors and the balance left
+│   ├── ExportController.php        # CSV, Excel and printable downloads of reports and donations
+│   ├── BackupController.php        # Database backup and restore (Settings, Super admins only)
 │   └── SearchController.php        # AJAX-style beneficiary name search
 ├── Model/
 │   ├── Beneficiary.php
@@ -54,7 +59,10 @@ Furqan1/
 │   ├── view_beneficiary.php
 │   ├── archive.php
 │   ├── filtering.php
-│   └── message.php          # One WhatsApp message (sent through wa.me) to the people ticked on the reports page
+│   ├── message.php          # One WhatsApp message (sent through wa.me) to the people ticked on the reports page
+│   ├── donations.php
+│   ├── export.php           # Downloads; format=print is the page saved as PDF
+│   └── settings_backups.php # Backups tab of Settings
 ├── Components/
 │   ├── navbar.php           # Main menu, language switch, log out
 │   ├── page_head.php        # Shared <head>, stylesheets (right-to-left for Arabic) and scripts
@@ -65,10 +73,12 @@ Furqan1/
 │   ├── permissions.php        # Permissions, what each needs, and the access checks
 │   ├── phone.php              # Country codes for the phone field and WhatsApp links
 │   ├── lang.php               # Language selection / __() translator
+│   ├── date_range.php         # From/to date filters shared by reports, donations and downloads
 │   └── global_path.php        # BASE_URL / BASE_PATH constants
 ├── Lang/
 │   ├── en.php                 # English translation strings
 │   └── ar.php                  # Arabic translation strings
+├── tests/                     # Automated tests: php tests/run.php
 └── Assets/                    # css/app.css (shared styles) and js/index.js
 ```
 
@@ -85,6 +95,8 @@ Furqan1/
 | `/filtering` | `Views/filtering.php` |
 | `/message` | `Views/message.php` (reached from the reports page with `?ids[]=…`) |
 | `/archive` | `Views/archive.php` (archived people, with restore) |
+| `/donations` | `Views/donations.php` |
+| `/export` | `Views/export.php` (`?report=beneficiaries\|donations&format=csv\|xlsx\|print` plus the page's filters) |
 | `/login` | `Views/login.php` (the only page open without signing in) |
 | `/logout` | POST only; signs out |
 
@@ -142,6 +154,15 @@ Needs PHP 8.1+ with `pdo_mysql`, MySQL 8+ or MariaDB 10.4+, and Apache with `.ht
    - **Public demo:** keep `DEMO_MODE` as `true` and import `database/seed.sql`, then `database/demo.sql`.
    - **Real data:** set `DEMO_MODE` to `false` and do not import `database/demo.sql`, because its password is public. Create the admin with `php bin/create_user.php <username>`. If the host has no command line, run that on your own computer and copy the new row of the `users` table to the host with phpMyAdmin.
 5. Turn on HTTPS and the redirect to it in the hosting panel, and schedule database backups.
+6. As a Super admin, download a backup from **Settings > Backups** regularly and keep it off the server. Restoring one replaces all the data; the app first saves the data as it was in `backups/` (blocked from the web by `.htaccess`). The largest backup you can restore is the host's upload limit (`upload_max_filesize` and `post_max_size`).
+
+## Tests
+
+```
+php tests/run.php
+```
+
+Runs without any libraries. Tests that need a database use their own, `musaed_test`, which they empty and refill on each run; set `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USER` and `TEST_DB_PASS` if the defaults (`localhost`, `3306`, `root`, no password) don't fit. Without a reachable database those tests are skipped; add `--require-db` to fail instead. Add a word to run only the tests whose name contains it, such as `php tests/run.php backup`.
 
 ## Admins and roles
 
@@ -158,6 +179,8 @@ Each admin has one role, and a role is a list of permissions. Only a **Super adm
 The default roles other than Super admin can be changed or deleted in **Settings > Roles**. Access is checked again on every request, so a change applies at once, and a reset password signs that admin out.
 
 WhatsApp messages are sent only through wa.me links: the app opens WhatsApp with the text filled in, and the admin presses send. Nothing is sent from the server.
+
+Downloads need the permission of the page they come from: See reports for the reports, See donations for donations. Backups need a Super admin, because a backup holds every admin's password hash.
 
 ## Notes
 

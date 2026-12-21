@@ -10,18 +10,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $_GET = array_filter($_GET, 'is_string');
-$positiveId = fn($v) => ctype_digit((string) $v) && (int) $v > 0 ? (int) $v : null;
-$filters = [
-    'source_id' => $positiveId($_GET['source_id'] ?? ''),
-    'support_id' => $positiveId($_GET['support_id'] ?? ''),
-    'year' => ($y = $positiveId($_GET['year'] ?? '')) && $y >= 1900 && $y <= 2100 ? $y : null,
-];
+$filters = donationFilters($_GET);
+$rangeLabel = date_range_label($filters['date_from'], $filters['date_to']);
 $filtered = (bool) array_filter($filters);
 $tab = ($_GET['tab'] ?? '') === 'donors' ? 'donors' : 'donations';
 $canRecord = can('record_donations');
 
-$donations = getDonations($filters);
-$deletedDonations = $canRecord ? getDonations([], true) : [];
+$donationCount = countDonations($filters);
+$lastPage = max(1, (int) ceil($donationCount / DONATIONS_PER_PAGE));
+$page = min($lastPage, max(1, (int) ($_GET['page'] ?? 1)));
+$donations = getDonations($filters, $page);
+$deletedCount = $canRecord ? countDonations([], true) : 0;
+$deletedDonations = $deletedCount ? getDeletedDonations() : [];
 $donors = getDonors();
 $supportTypes = getSupports();
 $people = $canRecord ? getLinkableBeneficiaries() : [];
@@ -83,6 +83,36 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
     </div>
     <?php
 }
+
+// "Changed by admin, 05 Mar 2026" (or Deleted by): the last admin who changed the donation, and when
+function changedByLine(string $what, Donation $d): void
+{
+    $when = $d->getUpdatedAt() !== null ? formatDateGiven($d->getUpdatedAt()) : '';
+    if ($d->updated_by_name !== null) {
+        echo htmlspecialchars(sprintf(__($what . ' by %s on %s'), $d->updated_by_name, $when));
+    } elseif ($when !== '') {
+        echo htmlspecialchars(sprintf(__($what . ' on %s'), $when));
+    }
+}
+
+// The box that adds new donors, shown only after a save stopped at names not on the list
+function newDonorsBox(string $form, array $names): void
+{
+    if (!$names) {
+        return;
+    }
+    ?>
+    <div class="form-check alert alert-warning mt-3 mb-0 ps-5">
+        <input class="form-check-input" type="checkbox" name="confirm_new_donors" value="1" id="<?= $form ?>_confirm_new_donors">
+        <label class="form-check-label" for="<?= $form ?>_confirm_new_donors">
+            <?= __('Add these as new donors:') ?>
+            <?php foreach ($names as $name): ?>
+                <bdi class="fw-semibold"><?= htmlspecialchars((string) $name) ?></bdi><?= $name !== end($names) ? __(', ') : '' ?>
+            <?php endforeach; ?>
+        </label>
+    </div>
+    <?php
+}
 ?>
 <?php pageHead(__('Donations')); ?>
 <body>
@@ -115,11 +145,11 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
         <div class="tab-content mt-4">
             <!-- ---------------- DONATIONS ---------------- -->
             <div class="tab-pane fade <?= $tab === 'donations' ? 'show active' : '' ?>" id="donationsTab" role="tabpanel">
-                <?php $balance = getDonationBalance($filters['year']); ?>
+                <?php $balance = getDonationBalance($filters['date_from'], $filters['date_to']); ?>
                 <?php if ($balance): ?>
                     <section class="card shadow-sm mb-4">
                         <div class="card-header fw-bold">
-                            <?= __('Balance') ?><?= $filters['year'] ? ' ' . (int) $filters['year'] : '' ?>
+                            <?= __('Balance') ?><?php if ($rangeLabel !== ''): ?> <bdi><?= htmlspecialchars($rangeLabel) ?></bdi><?php endif; ?>
                         </div>
                         <table class="table align-middle mb-0 table-stack">
                             <thead>
@@ -143,12 +173,12 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                             </tbody>
                         </table>
                         <div class="card-footer small text-muted">
-                            <?= __('Given to people counts every support record, also those from before donations were recorded here.') ?>
+                            <?= __('Given to people counts support records from the date of the first donation recorded here.') ?>
                         </div>
                     </section>
                 <?php endif; ?>
 
-                <form method="GET" class="row g-2 align-items-end mb-3">
+                <form method="GET" class="row g-2 align-items-start mb-3">
                     <div class="col-sm-4 col-lg-3">
                         <label class="form-label small" for="filter_donor"><?= __('Donor') ?></label>
                         <select name="source_id" id="filter_donor" class="form-select form-select-sm">
@@ -167,16 +197,11 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-sm-4 col-lg-2">
-                        <label class="form-label small" for="filter_year"><?= __('Year') ?></label>
-                        <select name="year" id="filter_year" class="form-select form-select-sm">
-                            <option value=""><?= __('All') ?></option>
-                            <?php foreach (donationYears() as $y): ?>
-                                <option value="<?= (int) $y ?>" <?= $filters['year'] === (int) $y ? 'selected' : '' ?>><?= (int) $y ?></option>
-                            <?php endforeach; ?>
-                        </select>
+                    <div class="col-sm-8 col-lg-4">
+                        <?php dateRangeFields($filters['date_from'], $filters['date_to'], true); ?>
                     </div>
                     <div class="col-auto">
+                        <span class="form-label small d-block" aria-hidden="true">&nbsp;</span>
                         <button class="btn btn-sm btn-primary"><?= __('Filter') ?></button>
                         <?php if ($filtered): ?>
                             <a class="btn btn-sm btn-link" href="<?= BASE_URL . DONATIONS_PATH ?>"><?= __('Clear') ?></a>
@@ -185,8 +210,11 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                 </form>
 
                 <?php if ($donations): ?>
-                    <div class="mb-2"><span class="text-muted me-1"><?= __('Total received') ?>:</span>
-                        <?php showTotals(getDonationTotals($filters)); ?></div>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <div><span class="text-muted me-1"><?= __('Total received') ?>:</span>
+                            <?php showTotals(getDonationTotals($filters)); ?></div>
+                        <?php exportButtons('donations'); ?>
+                    </div>
                     <div class="card shadow-sm table-responsive">
                         <table class="table align-middle mb-0 table-stack">
                             <thead>
@@ -217,6 +245,9 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                                             <?php if ($d->created_by_name !== null): ?>
                                                 <div class="small text-muted"><?= __('Recorded by') ?> <bdi><?= htmlspecialchars($d->created_by_name) ?></bdi></div>
                                             <?php endif; ?>
+                                            <?php if ($d->getUpdatedAt() !== null): ?>
+                                                <div class="small text-muted"><?php changedByLine('Changed', $d); ?></div>
+                                            <?php endif; ?>
                                         </td>
                                         <?php if ($canRecord): ?>
                                             <td>
@@ -245,18 +276,37 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                             </tbody>
                         </table>
                     </div>
+                    <?php if ($lastPage > 1): ?>
+                        <nav class="mt-3 d-flex justify-content-center align-items-center gap-3" aria-label="<?= __('Pages') ?>">
+                            <?php if ($page > 1): ?>
+                                <a class="btn btn-outline-primary" rel="prev"
+                                    href="<?= htmlspecialchars(queryWithPage($page - 1)) ?>"><?= __('previous') ?></a>
+                            <?php endif; ?>
+                            <span class="text-muted"><?= sprintf(__('Page %d of %d'), $page, $lastPage) ?></span>
+                            <?php if ($page < $lastPage): ?>
+                                <a class="btn btn-outline-primary" rel="next"
+                                    href="<?= htmlspecialchars(queryWithPage($page + 1)) ?>"><?= __('next') ?></a>
+                            <?php endif; ?>
+                        </nav>
+                    <?php endif; ?>
                 <?php else: ?>
                     <p class="card card-body shadow-sm text-muted"><?= $filtered ? __('No donations match these filters.') : __('No donations recorded yet.') ?></p>
                 <?php endif; ?>
 
                 <?php if ($deletedDonations): ?>
                     <details class="mt-4">
-                        <summary class="fw-bold"><?= __('Deleted records') ?> (<?= count($deletedDonations) ?>)</summary>
+                        <summary class="fw-bold"><?= __('Deleted records') ?> (<?= $deletedCount ?>)</summary>
+                        <?php if ($deletedCount > count($deletedDonations)): ?>
+                            <p class="small text-muted mt-2 mb-0"><?= sprintf(__('Showing the %d most recently deleted.'), count($deletedDonations)) ?></p>
+                        <?php endif; ?>
                         <ul class="list-group mt-2">
                             <?php foreach ($deletedDonations as $d): ?>
                                 <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-                                    <bdi class="text-muted"><?= htmlspecialchars($d->donor_name . ', ' . formatAmount($d->getAmount(), $d->support_unit)
-                                        . ' ' . $d->support_name . ', ' . $d->getDateReceived()) ?></bdi>
+                                    <div>
+                                        <bdi class="text-muted"><?= htmlspecialchars($d->donor_name . ', ' . formatAmount($d->getAmount(), $d->support_unit)
+                                            . ' ' . $d->support_name . ', ' . $d->getDateReceived()) ?></bdi>
+                                        <div class="small text-muted"><?php changedByLine('Deleted', $d); ?></div>
+                                    </div>
                                     <form method="POST"><?= csrf_field() ?>
                                         <input type="hidden" name="donation_id" value="<?= $d->getId() ?>">
                                         <button class="btn btn-sm btn-outline-primary" name="action" value="restore_donation"><?= __('Restore') ?></button>
@@ -335,7 +385,7 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                             <input type="date" name="date" id="add_date" class="form-control"
                                 value="<?= htmlspecialchars(($oldAdd['date'] ?? '') ?: date('Y-m-d')) ?>" required>
                         </div>
-                        <p class="form-text"><?= __('One line per donor. A name that is not in the list yet is added as a new donor.') ?></p>
+                        <p class="form-text"><?= __('One line per donor. Pick a name from the suggestions; a new name is added as a donor once you confirm it.') ?></p>
                         <div data-donation-lines>
                             <?php foreach (($oldAdd['lines'] ?? [[]]) as $i => $line): ?>
                                 <?php donationLineFields('add', (string) $i, $line, $supportTypes, $people, $i > 0); ?>
@@ -346,6 +396,7 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                         </template>
                         <button type="button" class="btn btn-sm btn-outline-secondary" data-add-line>
                             <i class="bi bi-plus" aria-hidden="true"></i> <?= __('Add another donor') ?></button>
+                        <?php newDonorsBox('add', $oldAdd['new_donors'] ?? []); ?>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
@@ -372,6 +423,7 @@ function donationLineFields(string $form, string $i, array $old, array $types, a
                                 value="<?= htmlspecialchars($oldEdit['date'] ?? '') ?>" required>
                         </div>
                         <?php donationLineFields('edit', '0', $oldEdit['lines'][0] ?? [], $supportTypes, $people, false); ?>
+                        <?php newDonorsBox('edit', $oldEdit['new_donors'] ?? []); ?>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>

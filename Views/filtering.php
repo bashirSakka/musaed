@@ -1,18 +1,7 @@
 <?php
 // Every filter is a single value; ignore lists such as ?search[]=x
 $_GET = array_filter($_GET, 'is_string');
-
-// With no filters chosen, everyone is listed. A value that isn't valid (an id that isn't a
-// positive number, a year outside 1900-2100) is ignored instead of matching nobody.
-$positiveId = fn($v) => ctype_digit((string) $v) && (int) $v > 0 ? (int) $v : null;
-$filters = [
-    'reason_id' => $positiveId($_GET['reason_id'] ?? ''),
-    'support_id' => $positiveId($_GET['support_id'] ?? ''),
-    'source_id' => $positiveId($_GET['source_id'] ?? ''),
-    'search' => trim($_GET['search'] ?? '') ?: null,
-    'has_child' => !empty($_GET['has_child']) ? 1 : null,
-    'year' => filterYear(['year' => $_GET['date'] ?? '']) ?: null,
-];
+$filters = reportFilters($_GET);
 $beneficiaries = getFilteredBeneficiaries($filters);
 $filtered = (bool) array_filter($filters);
 ?>
@@ -78,14 +67,8 @@ $filtered = (bool) array_filter($filters);
                                 </label>
                             </div>
 
-                            <!-- Date range -->
-
-
                             <div class="mb-3">
-                                <label class="form-label" for="year"><?= __('Year') ?></label>
-                                <input type="number" name="date" id="year" class="form-control" min="1900" max="2100"
-                                    placeholder="<?= __('All years') ?>"
-                                    value="<?= htmlspecialchars($_GET['date'] ?? '') ?>">
+                                <?php dateRangeFields($filters['date_from'], $filters['date_to']); ?>
                             </div>
 
                             <button class="btn btn-primary w-100">
@@ -100,7 +83,13 @@ $filtered = (bool) array_filter($filters);
             </div>
 
             <div class="col-lg-9 col-md-8">
-                <p class="text-muted mb-2"><?= __('People listed') ?>: <strong><?= count($beneficiaries) ?></strong></p>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <p class="text-muted mb-0"><?= __('People listed') ?>: <strong><?= count($beneficiaries) ?></strong>
+                        <?php if ($label = date_range_label($filters['date_from'], $filters['date_to'])): ?>
+                            · <?= __('Support given') ?> <bdi><?= htmlspecialchars($label) ?></bdi>
+                        <?php endif; ?></p>
+                    <?php if ($beneficiaries) exportButtons('beneficiaries'); ?>
+                </div>
 
                 <?php if (!$beneficiaries): ?>
                     <p class="card card-body shadow-sm text-center text-muted"><?= __('No beneficiaries found') ?></p>
@@ -138,13 +127,8 @@ $filtered = (bool) array_filter($filters);
                                 <?php foreach ($beneficiaries as $b):
                                     $children = childrenNames($b->getId());
                                     $reason = reasonName($b->getReasonId());
-                                    // Totals for the chosen type, source and year, like the filter itself
-                                    $totals = getSupportTotals([
-                                        'beneficiary_id' => $b->getId(),
-                                        'support_id' => $filters['support_id'],
-                                        'source_id' => $filters['source_id'],
-                                        'year' => filterYear($filters),
-                                    ]); ?>
+                                    // Totals for the chosen type, source and dates, like the filter itself
+                                    $totals = getSupportTotals(reportTotalsFilters($filters, $b->getId())); ?>
                                     <?php // A mouse can click the whole row (see index.js); the name is the real link ?>
                                     <tr data-row-link>
                                         <?php if ($canSend): ?>

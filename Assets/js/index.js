@@ -186,3 +186,9 @@ if (messageText) {
   });
   refresh();
 }
+
+// Printable downloads (/export?format=print): open the print window, where the browser can save a PDF
+document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => window.print()));
+if (document.body.hasAttribute("data-print-on-load")) {
+  window.addEventListener("load", () => window.print());
+}

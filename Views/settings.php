@@ -21,6 +21,11 @@ if ($_SERVER["REQUEST_METHOD"] === 'POST') {
             forbidden();
         }
         (ADMIN_ACTIONS[$action])();
+    } elseif (is_string($action) && isset(BACKUP_ACTIONS[$action])) {
+        if (!is_super_admin()) {
+            forbidden();
+        }
+        (BACKUP_ACTIONS[$action])();
     }
     http_response_code(404);
     exit('Unknown action');
@@ -33,6 +38,7 @@ $tabs = array_keys(array_filter([
     'sources' => can('manage_lists'),
     'admins' => is_super_admin(),
     'roles' => is_super_admin(),
+    'backups' => is_super_admin(),
 ]));
 $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
 ?>
@@ -47,7 +53,7 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
         <ul class="nav nav-tabs" id="settingsTab" role="tablist">
             <?php foreach ([
                 'reasons' => 'Reasons', 'types' => 'Support Types', 'sources' => 'Sources',
-                'admins' => 'Admins', 'roles' => 'Roles',
+                'admins' => 'Admins', 'roles' => 'Roles', 'backups' => 'Backups',
             ] as $id => $label):
                 if (!in_array($id, $tabs, true)) {
                     continue;
@@ -326,6 +332,7 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
 
             <?php if (is_super_admin()) {
                 require __DIR__ . '/settings_admins.php';
+                require __DIR__ . '/settings_backups.php';
             } ?>
         </div>
     </main>
