@@ -6,4 +6,6 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/herexvpv/demos.hereisbashir.tech/musaed/
     - /bin/mkdir -p $DEPLOYPATH
-    - /usr/bin/rsync -a --exclude='.git' --exclude='.cpanel.yml' --exclude='docs/' --exclude='tests/' --exclude='Config/config.local.php' --exclude='backups/' ./ $DEPLOYPATH
+    # --chmod: the repository folder is private (0700) and rsync -a would copy that onto
+    # the live folder, which makes the whole site 403/404. Web files need 755/644.
+    - /usr/bin/rsync -a --chmod=D755,F644 --exclude='.git' --exclude='.cpanel.yml' --exclude='docs/' --exclude='tests/' --exclude='Config/config.local.php' --exclude='backups/' ./ $DEPLOYPATH
