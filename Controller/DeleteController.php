@@ -11,6 +11,7 @@ function setSupportDeleted(Beneficiary $ben, bool $deleted): void
     $record = findSupportRecord((int) ($_POST['record_id'] ?? 0), $ben->getId());
     if ($record && $record->isDeleted() !== $deleted) {
         in_transaction(function () use ($ben, $record, $deleted) {
+            changeStock($record->getSupportId(), ($deleted ? 1 : -1) * (float) $record->getAmount());
             $GLOBALS["pdo"]->prepare("UPDATE beneficiary_supports SET deleted_at = " . ($deleted ? "NOW()" : "NULL") . " WHERE id = ?")
                 ->execute([$record->getId()]);
             $summary = supportSummary($record);
@@ -25,6 +26,12 @@ function deleteBeneficiaryYearSupport(Beneficiary $ben): void
 {
     $year = (int) ($_POST['year'] ?? 0);
     in_transaction(function () use ($ben, $year) {
+        $given = $GLOBALS["pdo"]->prepare("SELECT support_id, SUM(amount) FROM beneficiary_supports
+            WHERE beneficiary_id = ? AND YEAR(date_given) = ? AND deleted_at IS NULL GROUP BY support_id");
+        $given->execute([$ben->getId(), $year]);
+        foreach ($given->fetchAll(PDO::FETCH_KEY_PAIR) as $supportId => $total) {
+            changeStock((int) $supportId, (float) $total); // back in stock
+        }
         $stmt = $GLOBALS["pdo"]->prepare("UPDATE beneficiary_supports SET deleted_at = NOW()
             WHERE beneficiary_id = ? AND YEAR(date_given) = ? AND deleted_at IS NULL");
         $stmt->execute([$ben->getId(), $year]);

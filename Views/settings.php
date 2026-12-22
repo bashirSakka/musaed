@@ -161,6 +161,12 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
                     <input type="text" name="type_name" id="new_type" maxlength="255" class="form-control mb-3" required>
                     <label class="form-label" for="new_unit"><?= __('Unit, e.g. $ or pack') ?></label>
                     <input type="text" name="type_unit" id="new_unit" maxlength="50" class="form-control mb-3">
+                    <label class="form-label" for="new_stock"><?= __('In stock') ?></label>
+                    <input type="text" name="type_stock" id="new_stock" class="form-control" inputmode="decimal">
+                    <div class="form-text mb-3"><?= __('How much you have, e.g. 200 packs. Leave it empty for money or anything you don\'t count. Support given takes from it and donations add to it.') ?></div>
+                    <label class="form-label" for="new_default_amount"><?= __('Default amount') ?></label>
+                    <input type="text" name="type_default_amount" id="new_default_amount" class="form-control" inputmode="decimal">
+                    <div class="form-text mb-3"><?= __('Filled in when this support is recorded. It can still be changed each time.') ?></div>
                     <label class="form-label" for="new_description"><?= __('Description') ?></label>
                     <textarea name="type_description" id="new_description" maxlength="255" class="form-control mb-3"></textarea>
                     <button class="btn btn-primary" name="action" value="add_support">
@@ -173,6 +179,8 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
                         <tr>
                             <th> <?= __('Name') ?></th>
                             <th><?= __('Unit') ?></th>
+                            <th><?= __('In stock') ?></th>
+                            <th><?= __('Default amount') ?></th>
                             <th><?= __('Actions') ?></th>
                         </tr>
                     </thead>
@@ -183,6 +191,9 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
                             <tr>
                                 <td><?= htmlspecialchars($t->getName()) ?></td>
                                 <td><?= htmlspecialchars($t->getUnit() ?? '-') ?></td>
+                                <td class="<?= $t->getStock() !== null && $t->getStock() <= 0 ? 'text-danger fw-semibold' : '' ?>">
+                                    <?= $t->getStock() === null ? '-' : htmlspecialchars(formatAmount($t->getStock(), $t->getUnit())) ?></td>
+                                <td><?= $t->getDefaultAmount() === '' ? '-' : htmlspecialchars(formatAmount($t->getDefaultAmount(), $t->getUnit())) ?></td>
 
                                 <td>
                                     <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
@@ -218,6 +229,14 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
                                                     <input type="text" name="type_unit" id="unit<?= $t->getId() ?>" maxlength="50" class="form-control"
                                                         value="<?= htmlspecialchars($t->getUnit() ?? '') ?>">
                                                     <div class="form-text mb-2"><?= __('Changing the unit also changes it on past records.') ?></div>
+                                                    <label class="form-label" for="stock<?= $t->getId() ?>"><?= __('In stock') ?></label>
+                                                    <input type="text" name="type_stock" id="stock<?= $t->getId() ?>" class="form-control" inputmode="decimal"
+                                                        value="<?= $t->getStock() === null ? '' : htmlspecialchars(rtrim(rtrim(number_format($t->getStock(), 2, '.', ''), '0'), '.')) ?>">
+                                                    <div class="form-text mb-2"><?= __('Change it after counting what you have. Empty: not counted.') ?></div>
+                                                    <label class="form-label" for="default_amount<?= $t->getId() ?>"><?= __('Default amount') ?></label>
+                                                    <input type="text" name="type_default_amount" id="default_amount<?= $t->getId() ?>" class="form-control" inputmode="decimal"
+                                                        value="<?= htmlspecialchars($t->getDefaultAmount()) ?>">
+                                                    <div class="form-text mb-2"><?= __('Filled in when this support is recorded. It can still be changed each time.') ?></div>
                                                     <?php
                                                     $info = $t->getDesc() ?? "";
 

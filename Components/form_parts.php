@@ -60,15 +60,22 @@ function childFields(array $old = [], int $parentId = 0): void
 }
 
 // The add and edit support forms share these fields. Both are on one page, so $form keeps the ids apart.
+// Each type carries its default amount, which Assets/js/index.js puts in the amount box when the type is chosen.
 function supportFields(string $form, array $old = []): void
 {
+    $types = getSupports();
+    if (!isset($old['amount']) && $form === 'add' && $types) {
+        $old['amount'] = $types[0]->getDefaultAmount(); // the first type is the one selected
+    }
     ?>
     <div class="mb-3">
         <label class="form-label" for="<?= $form ?>_support"><?= __('Type') ?></label>
-        <select name="support_id" id="<?= $form ?>_support" class="form-select" required>
-            <?php foreach (getSupports() as $t): ?>
-                <option value="<?= $t->getId() ?>" <?= ($old['support_id'] ?? '') == $t->getId() ? 'selected' : '' ?>>
-                    <?= htmlspecialchars($t->getName() . ($t->getUnit() ? ' (' . $t->getUnit() . ')' : '')) ?>
+        <select name="support_id" id="<?= $form ?>_support" class="form-select" required data-amount-box="<?= $form ?>_amount">
+            <?php foreach ($types as $t): ?>
+                <option value="<?= $t->getId() ?>" data-default-amount="<?= htmlspecialchars($t->getDefaultAmount()) ?>"
+                    <?= ($old['support_id'] ?? '') == $t->getId() ? 'selected' : '' ?>>
+                    <?= htmlspecialchars($t->getName() . ($t->getUnit() ? ' (' . $t->getUnit() . ')' : '')
+                        . ($t->getStock() !== null ? ' - ' . sprintf(__('%s left'), formatAmount($t->getStock(), $t->getUnit())) : '')) ?>
                 </option>
             <?php endforeach; ?>
         </select>

@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS `supports` (
   `id`          INT          NOT NULL AUTO_INCREMENT,
   `name`        VARCHAR(255) NOT NULL,
   `unit`        VARCHAR(50)  DEFAULT NULL, -- what amounts are counted in, e.g. $ or pack
+  `default_amount` DECIMAL(10,2) DEFAULT NULL, -- filled in when support of this type is recorded
+  `stock`       DECIMAL(10,2) DEFAULT NULL, -- how much is left; NULL when not counted. Donations add, support given takes away.
   `description` VARCHAR(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)

@@ -22,19 +22,74 @@ function readSupportInput(): array
     if (!$parsed || $parsed->format('Y-m-d') !== $date) {
         $errors[] = "Enter a valid date.";
     }
-    if (!preg_match('/^\d{1,8}(\.\d{1,2})?$/D', $amount)) { // fits DECIMAL(10,2)
+    if (!is_amount($amount)) {
         $errors[] = "Amount must be a number, such as 50 or 50.25.";
     }
     return [$type, $sourceId, $date, $amount, $errors];
 }
 
+// A number that fits DECIMAL(10,2), e.g. 50 or 50.25
+function is_amount(string $amount): bool
+{
+    return (bool) preg_match('/^\d{1,8}(\.\d{1,2})?$/D', $amount);
+}
+
+// The default amount from the support type form: null when left empty
+function readDefaultAmount(): ?string
+{
+    $amount = western_digits(trim($_POST['type_default_amount'] ?? ''));
+    if ($amount === '') {
+        return null;
+    }
+    if (!is_amount($amount)) {
+        redirect_with_errors(["Amount must be a number, such as 50 or 50.25."], '/settings?tab=types');
+    }
+    return $amount;
+}
+
+// The stock from the support type form: null when left empty, which means it isn't counted
+function readStock(): ?string
+{
+    $stock = western_digits(trim($_POST['type_stock'] ?? ''));
+    if ($stock === '') {
+        return null;
+    }
+    if (!is_amount($stock)) {
+        redirect_with_errors(["Stock must be a number, such as 200 or 12.5."], '/settings?tab=types');
+    }
+    return $stock;
+}
+
+// Adds to (or, with a negative amount, takes from) the stock of a type. Types whose stock isn't counted are left alone.
+function changeStock(int $supportId, float $amount): void
+{
+    if ($amount != 0) {
+        $GLOBALS["pdo"]->prepare("UPDATE supports SET stock = stock + ? WHERE id = ? AND stock IS NOT NULL")
+            ->execute([$amount, $supportId]);
+    }
+}
+
+// An error when giving this amount needs more than is in stock. $givenBack: what the record being edited already took.
+function stockError(Support $type, string $amount, float $givenBack = 0): ?string
+{
+    $left = $type->getStock();
+    if ($left === null || (float) $amount <= $left + $givenBack) {
+        return null;
+    }
+    return sprintf(__('Only %s left in stock.'), formatAmount($left + $givenBack, $type->getUnit()));
+}
+
 function addSupportToBeneficiary(Beneficiary $ben)
 {
     [$type, $sourceId, $date, $amount, $errors] = readSupportInput();
+    if (!$errors && ($stockError = stockError($type, $amount))) {
+        $errors[] = $stockError;
+    }
     if ($errors) {
         redirect_with_errors($errors, beneficiaryPath($ben->getId()), 'add_support');
     }
     in_transaction(function () use ($ben, $type, $sourceId, $date, $amount) {
+        changeStock($type->getId(), -(float) $amount);
         $GLOBALS["pdo"]->prepare("INSERT INTO beneficiary_supports (beneficiary_id, support_id, reason_id, source_id, date_given, amount)
                                   VALUES (?, ?, ?, ?, ?, ?)")
             ->execute([$ben->getId(), $type->getId(), $ben->getReasonId(), $sourceId, $date, $amount]);
@@ -51,10 +106,16 @@ function updateSupportRecord(Beneficiary $ben): void
         redirect_with_errors(['This record no longer exists.'], beneficiaryPath($ben->getId()));
     }
     [$type, $sourceId, $date, $amount, $errors] = readSupportInput();
+    $givenBack = $type && $type->getId() === $record->getSupportId() ? (float) $record->getAmount() : 0;
+    if (!$errors && ($stockError = stockError($type, $amount, $givenBack))) {
+        $errors[] = $stockError;
+    }
     if ($errors) {
         redirect_with_errors($errors, beneficiaryPath($ben->getId()), 'edit_support');
     }
     in_transaction(function () use ($ben, $record, $type, $sourceId, $date, $amount) {
+        changeStock($record->getSupportId(), (float) $record->getAmount());
+        changeStock($type->getId(), -(float) $amount);
         $GLOBALS["pdo"]->prepare("UPDATE beneficiary_supports SET support_id = ?, source_id = ?, date_given = ?, amount = ? WHERE id = ?")
             ->execute([$type->getId(), $sourceId, $date, $amount, $record->getId()]);
         $old = supportSummary($record);
@@ -203,9 +264,12 @@ function addSupport()
     if (too_long($description) || too_long($unit, 50)) {
         redirect_with_errors(["Text is too long."], '/settings?tab=types');
     }
+    $defaultAmount = readDefaultAmount();
+    $stock = readStock();
 
-    $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO supports (name, unit, description) VALUES (:name, :unit, :description)");
-    $stmt->execute([':name' => $name, ':unit' => $unit ?: null, ':description' => $description]);
+    $stmt = $GLOBALS["pdo"]->prepare("INSERT INTO supports (name, unit, default_amount, stock, description)
+                                      VALUES (:name, :unit, :amount, :stock, :description)");
+    $stmt->execute([':name' => $name, ':unit' => $unit ?: null, ':amount' => $defaultAmount, ':stock' => $stock, ':description' => $description]);
     redirect_with_success('Saved.', '/settings?tab=types');
 }
 
@@ -220,8 +284,10 @@ function updateSupport()
     if (too_long($description) || too_long($unit, 50)) {
         redirect_with_errors(["Text is too long."], '/settings?tab=types');
     }
+    $defaultAmount = readDefaultAmount();
+    $stock = readStock();
 
-    $stmt = $GLOBALS["pdo"]->prepare("UPDATE supports SET name=:name, unit=:unit, description=:description WHERE id=:id");
-    $stmt->execute([':id' => $id, ':name' => $name, ':unit' => $unit ?: null, ':description' => $description]);
+    $stmt = $GLOBALS["pdo"]->prepare("UPDATE supports SET name=:name, unit=:unit, default_amount=:amount, stock=:stock, description=:description WHERE id=:id");
+    $stmt->execute([':id' => $id, ':name' => $name, ':unit' => $unit ?: null, ':amount' => $defaultAmount, ':stock' => $stock, ':description' => $description]);
     redirect_with_success('Saved.', '/settings?tab=types');
 }

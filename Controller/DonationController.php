@@ -171,6 +171,7 @@ function addDonations(): never
             (source_id, support_id, amount, date_received, beneficiary_id, notes, created_by)
             VALUES (?, ?, ?, ?, ?, ?, ?)");
         foreach ($values as $v) {
+            changeStock((int) $v['support_id'], (float) $v['amount']);
             $insert->execute([donorIdByName($v['donor']), $v['support_id'], $v['amount'], $date,
                 $v['beneficiary_id'], $v['notes'], current_user()['id']]);
         }
@@ -193,6 +194,8 @@ function updateDonation(): never
     confirmNewDonors([$v], 'edit_donation');
 
     in_transaction(function () use ($donation, $date, $v) {
+        changeStock($donation->getSupportId(), -$donation->getAmount());
+        changeStock((int) $v['support_id'], (float) $v['amount']);
         $GLOBALS['pdo']->prepare("UPDATE donations SET source_id = ?, support_id = ?, amount = ?, date_received = ?,
                 beneficiary_id = ?, notes = ?, updated_by = ?, updated_at = NOW() WHERE id = ?")
             ->execute([donorIdByName($v['donor']), $v['support_id'], $v['amount'], $date,
@@ -208,9 +211,12 @@ function setDonationDeleted(bool $deleted): never
         redirect_with_errors(['This record no longer exists.'], DONATIONS_PATH);
     }
     if ($donation->isDeleted() !== $deleted) {
-        $GLOBALS['pdo']->prepare("UPDATE donations SET deleted_at = " . ($deleted ? "NOW()" : "NULL") . ",
-                updated_by = ?, updated_at = NOW() WHERE id = ?")
-            ->execute([current_user()['id'], $donation->getId()]);
+        in_transaction(function () use ($donation, $deleted) {
+            changeStock($donation->getSupportId(), ($deleted ? -1 : 1) * $donation->getAmount());
+            $GLOBALS['pdo']->prepare("UPDATE donations SET deleted_at = " . ($deleted ? "NOW()" : "NULL") . ",
+                    updated_by = ?, updated_at = NOW() WHERE id = ?")
+                ->execute([current_user()['id'], $donation->getId()]);
+        });
     }
     redirect_with_success($deleted ? 'Deleted. You can restore it from Deleted records.' : 'Restored.', DONATIONS_PATH);
 }

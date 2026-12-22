@@ -189,6 +189,18 @@ function initPage() {
     refresh();
   }
 
+  // Choosing a support type puts its default amount in the amount box, unless something else was typed there
+  document.querySelectorAll("select[data-amount-box]").forEach((select) => {
+    const box = document.getElementById(select.dataset.amountBox);
+    const defaultOf = () => select.selectedOptions[0]?.dataset.defaultAmount ?? "";
+    let previous = defaultOf();
+    select.addEventListener("focus", () => (previous = defaultOf())); // the edit form sets the type from code
+    select.addEventListener("change", () => {
+      if (box.value.trim() === "" || box.value.trim() === previous) box.value = defaultOf();
+      previous = defaultOf();
+    });
+  });
+
   if (typeof initDonations === "function") initDonations();
 }
 

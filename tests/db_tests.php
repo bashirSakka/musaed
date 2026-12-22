@@ -190,3 +190,21 @@ test('roles: assigning admins moves them to the role, but never yourself', funct
     assert_same(0, assignAdminsToRole(3, ['2'], 1), 'already in the role');
     assert_same(0, assignAdminsToRole(3, [], 1));
 }, true);
+
+// ---------------- Stock ----------------
+
+test('stock: counted types go up and down, others are left alone', function () {
+    $pdo = $GLOBALS['pdo'];
+    $pdo->exec("UPDATE supports SET stock = 10 WHERE id = 2"); // Food is counted, Money isn't
+    changeStock(2, -3);
+    changeStock(2, 1.5);
+    changeStock(1, -40);
+    $stock = $pdo->query("SELECT id, stock FROM supports ORDER BY id")->fetchAll(PDO::FETCH_KEY_PAIR);
+    assert_same([1 => null, 2 => '8.50'], $stock);
+
+    $food = findSupportById(2);
+    assert_same(null, stockError($food, '8.5'), 'all of it');
+    assert_same('Only 8.50 pack left in stock.', stockError($food, '9'));
+    assert_same(null, stockError($food, '10', 2), 'the record being edited gives its 2 back');
+    assert_same(null, stockError(findSupportById(1), '99999'), 'money is not counted');
+}, true);
