@@ -675,6 +675,115 @@ a.tag:hover {
   box-shadow: var(--app-focus-ring);
 }
 
+/* Role cards (Settings > Roles): a folder with a tab on its top corner, after the "projects" design.
+   The Super admin role is the highlighted folder. */
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 2rem 1.25rem;
+  margin: 1.75rem 0 0; /* room for the tabs */
+}
+
+.role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  border-start-start-radius: 0; /* the tab sits here */
+  background: linear-gradient(180deg, #fff 0%, #f6f3f0 100%);
+  box-shadow: var(--app-shadow-sm);
+}
+
+/* The folder tab */
+.role-card::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  inset-inline-start: -1px;
+  width: 42%;
+  height: 0.85rem;
+  border: 1px solid var(--app-border);
+  border-bottom: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  background-color: #fff;
+}
+
+.role-card-super {
+  border-color: var(--app-orange-200);
+  background: linear-gradient(180deg, var(--app-orange-50) 0%, var(--app-orange-100) 100%);
+}
+
+.role-card-super::before {
+  border-color: var(--app-orange-200);
+  background-color: var(--app-orange-50);
+}
+
+.role-card-name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.role-card-count {
+  margin: 0.2rem 0 0;
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}
+
+.role-card-perms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.role-card-perms .chip {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
+.role-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(31, 36, 48, 0.08);
+}
+
+.role-card-foot .btn-dark-pill {
+  border: 0;
+  margin-inline-end: auto;
+}
+
+/* Initials of the admins, overlapping a little */
+.avatar-stack {
+  display: flex;
+  margin: 0;
+  padding-inline-start: 0.4rem;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin-inline-start: -0.4rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background-color: var(--app-orange-500);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.avatar:nth-child(3n + 2) { background-color: #7c5cff; }
+.avatar:nth-child(3n + 3) { background-color: #22a06b; }
+.avatar.avatar-more { background-color: var(--app-ink); font-size: 0.75rem; }
+
 tr[data-row-link] {
   cursor: pointer;
 }

@@ -178,3 +178,15 @@ test('backup: a safety copy is written to backups/ and listed', function () {
         unlink(BACKUP_DIR . '/' . $name);
     }
 }, true);
+
+// ---------------- Roles ----------------
+
+test('roles: assigning admins moves them to the role, but never yourself', function () {
+    $pdo = $GLOBALS['pdo'];
+    $pdo->exec("INSERT INTO users (id, username, password_hash, role_id) VALUES (2, 'amal', 'x', 2), (3, 'badr', 'x', NULL)");
+    assert_same(2, assignAdminsToRole(3, ['2', '3', '1', 'x'], 1), 'amal and badr move, tester is you');
+    $roles = $pdo->query("SELECT id, role_id FROM users ORDER BY id")->fetchAll(PDO::FETCH_KEY_PAIR);
+    assert_same([1 => 1, 2 => 3, 3 => 3], array_map('intval', $roles));
+    assert_same(0, assignAdminsToRole(3, ['2'], 1), 'already in the role');
+    assert_same(0, assignAdminsToRole(3, [], 1));
+}, true);

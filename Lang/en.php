@@ -384,4 +384,12 @@ return [
     'The restore stopped partway. The data as it was before is saved on the server as backups/%s.' => 'The restore stopped partway. The data as it was before is saved on the server as backups/%s.',
     'Backup restored. The data as it was before is saved on the server as backups/%s.' => 'Backup restored. The data as it was before is saved on the server as backups/%s.',
     'Message now' => 'Message now',
+    'Every permission' => 'Every permission',
+    '%d permissions' => '%d permissions',
+    '%d admins' => '%d admins',
+    'No admins yet' => 'No admins yet',
+    'Assign admins' => 'Assign admins',
+    'Each admin has one role. Ticking an admin moves them here from the role they have now.' => 'Each admin has one role. Ticking an admin moves them here from the role they have now.',
+    'Has this role. To take it away, give them another role.' => 'Has this role. To take it away, give them another role.',
+    'Now' => 'Now',
 ];

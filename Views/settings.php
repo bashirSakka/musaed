@@ -8,7 +8,7 @@ const LIST_ACTIONS = [
 const ADMIN_ACTIONS = [
     'add_admin' => 'addAdmin', 'update_admin' => 'updateAdmin', 'unlock_admin' => 'unlockAdmin',
     'delete_admin' => 'deleteAdmin', 'add_role' => 'addRole', 'update_role' => 'updateRole',
-    'delete_role' => 'deleteRole',
+    'delete_role' => 'deleteRole', 'assign_role' => 'assignRole',
 ];
 
 if ($_SERVER["REQUEST_METHOD"] === 'POST') {

@@ -42,7 +42,7 @@ function current_user(): ?array
 {
     return $_SESSION['user'] ?? null;
 }
-foreach (['Activity', 'Beneficiary', 'Child', 'Support', 'Reason', 'Source', 'Filtering', 'Message', 'Donation', 'Export', 'Backup'] as $c) {
+foreach (['Activity', 'Beneficiary', 'Child', 'Support', 'Reason', 'Source', 'Filtering', 'Message', 'Donation', 'Export', 'Backup', 'Admin'] as $c) {
     require_once "Controller/{$c}Controller.php";
 }
 

@@ -203,3 +203,28 @@ function deleteRole(): void
     $GLOBALS['pdo']->prepare("DELETE FROM roles WHERE id = ?")->execute([$role['id']]);
     redirect_with_success('Role deleted.', '/settings?tab=roles');
 }
+
+// Give these admins the role. Each admin has one role, so this moves them from the one they had.
+// Your own role is left as it is, like in the admin form. Returns how many admins changed.
+function assignAdminsToRole(int $roleId, array $userIds, int $selfId): int
+{
+    $ids = array_values(array_diff(array_unique(array_map('intval', $userIds)), [$selfId, 0]));
+    if (!$ids) {
+        return 0;
+    }
+    $marks = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $GLOBALS['pdo']->prepare("UPDATE users SET role_id = ? WHERE id IN ($marks) AND NOT (role_id <=> ?)");
+    $stmt->execute([$roleId, ...$ids, $roleId]);
+    return $stmt->rowCount();
+}
+
+function assignRole(): void
+{
+    $role = findRole((int) ($_POST['role_id'] ?? 0));
+    if (!$role) {
+        redirect_with_errors(['Choose a role.'], '/settings?tab=roles');
+    }
+    $ticked = is_array($_POST['user_ids'] ?? null) ? array_filter($_POST['user_ids'], 'is_string') : [];
+    assignAdminsToRole((int) $role['id'], $ticked, current_user()['id']);
+    redirect_with_success('Saved.', '/settings?tab=roles');
+}

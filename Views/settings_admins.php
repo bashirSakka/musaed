@@ -158,78 +158,141 @@ function permissionChecks(string $prefix, array $checked): void
     <p class="text-muted"><?= __('A role is what its admins may do. Give each role only what that work needs. Only Super admins can manage admins and roles.') ?></p>
 
     <h2 class="h5"><?= __('Existing Roles') ?></h2>
-    <div class="table-responsive">
-    <table class="table table-bordered align-middle bg-white">
-        <thead>
-            <tr>
-                <th><?= __('Name') ?></th>
-                <th><?= __('Permissions') ?></th>
-                <th><?= __('Admins') ?></th>
-                <th><?= __('Actions') ?></th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($roles as $r):
-                $id = (int) $r['id'];
-                $reopen = (int) ($oldRoleEdit['role_id'] ?? 0) === $id; ?>
-                <tr>
-                    <td class="fw-semibold"><?= htmlspecialchars(__($r['name'])) ?></td>
-                    <td>
-                        <?php if ($r['is_super']): ?>
-                            <span class="tag"><?= __('Everything, including admins and roles') ?></span>
-                        <?php elseif (!$r['permissions']): ?>
-                            <span class="text-muted"><?= __('Nothing yet') ?></span>
-                        <?php else: ?>
-                            <?php foreach ($r['permissions'] as $p): ?>
-                                <span class="tag"><?= __(PERMISSIONS[$p][0]) ?></span>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </td>
-                    <td><?= (int) $r['admins'] ?></td>
-                    <td>
-                        <?php if (!$r['is_super']): ?>
-                            <div class="d-flex flex-wrap gap-2">
-                                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
-                                    data-bs-target="#editRoleModal<?= $id ?>"><?= __('Edit') ?></button>
-                                <?php if ((int) $r['admins'] === 0): ?>
-                                    <form method="POST" action="<?= BASE_URL ?>/settings?tab=roles"
-                                        onsubmit="return confirm(<?= __js('Are you sure?') ?>)"><?= csrf_field() ?>
-                                        <input type="hidden" name="role_id" value="<?= $id ?>">
-                                        <button class="btn btn-sm btn-outline-danger" name="action" value="delete_role"><?= __('Delete') ?></button>
-                                    </form>
-                                <?php endif; ?>
-                            </div>
+    <?php
+    $adminsByRole = [];
+    foreach ($admins as $a) {
+        $adminsByRole[(int) $a['role_id']][] = $a;
+    }
+    ?>
+    <ul class="role-grid list-unstyled">
+        <?php foreach ($roles as $r):
+            $id = (int) $r['id'];
+            $members = $adminsByRole[$id] ?? [];
+            $reopen = (int) ($oldRoleEdit['role_id'] ?? 0) === $id; ?>
+            <li class="role-card <?= $r['is_super'] ? 'role-card-super' : '' ?>">
+                <div class="role-card-head">
+                    <h3 class="role-card-name"><?= htmlspecialchars(__($r['name'])) ?></h3>
+                    <p class="role-card-count">
+                        <?= $r['is_super'] ? __('Every permission') : sprintf(__('%d permissions'), count($r['permissions'])) ?>
+                        · <?= sprintf(__('%d admins'), count($members)) ?>
+                    </p>
+                </div>
 
-                            <div class="modal fade" id="editRoleModal<?= $id ?>" tabindex="-1" aria-labelledby="editRoleTitle<?= $id ?>"
-                                <?= $reopen ? 'data-reopen' : '' ?>>
-                                <div class="modal-dialog">
-                                    <form class="modal-content" method="POST" action="<?= BASE_URL ?>/settings?tab=roles"><?= csrf_field() ?>
-                                        <div class="modal-header">
-                                            <h5 class="modal-title" id="editRoleTitle<?= $id ?>"><?= __('Edit Role') ?></h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <input type="hidden" name="role_id" value="<?= $id ?>">
-                                            <label class="form-label" for="role_name<?= $id ?>"><?= __('Role name') ?></label>
-                                            <input type="text" name="role_name" id="role_name<?= $id ?>" maxlength="50" class="form-control mb-3" required
-                                                value="<?= htmlspecialchars($reopen ? ($oldRoleEdit['role_name'] ?? '') : $r['name']) ?>">
-                                            <?php permissionChecks("role$id", $r['permissions']); ?>
-                                            <div class="form-text"><?= __('Some permissions include others they need, such as See people.') ?></div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="submit" name="action" value="update_role" class="btn btn-primary"><?= __('Save changes') ?></button>
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
+                <div class="role-card-perms">
+                    <?php if ($r['is_super']): ?>
+                        <span class="chip"><?= __('Everything, including admins and roles') ?></span>
+                    <?php elseif (!$r['permissions']): ?>
+                        <span class="text-muted small"><?= __('Nothing yet') ?></span>
+                    <?php else: ?>
+                        <?php foreach ($r['permissions'] as $p): ?>
+                            <span class="chip"><?= __(PERMISSIONS[$p][0]) ?></span>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+
+                <div class="role-card-members">
+                    <?php if ($members): ?>
+                        <ul class="avatar-stack list-unstyled" aria-label="<?= __('Admins') ?>">
+                            <?php foreach (array_slice($members, 0, 5) as $m): ?>
+                                <li class="avatar" title="<?= htmlspecialchars($m['username']) ?>">
+                                    <span aria-hidden="true"><?= htmlspecialchars(mb_strtoupper(mb_substr($m['username'], 0, 1))) ?></span>
+                                    <span class="visually-hidden"><?= htmlspecialchars($m['username']) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                            <?php if (count($members) > 5): ?>
+                                <li class="avatar avatar-more">+<?= count($members) - 5 ?></li>
+                            <?php endif; ?>
+                        </ul>
+                    <?php else: ?>
+                        <span class="text-muted small"><?= __('No admins yet') ?></span>
+                    <?php endif; ?>
+                </div>
+
+                <div class="role-card-foot">
+                    <button type="button" class="btn-dark-pill" data-bs-toggle="modal" data-bs-target="#assignRoleModal<?= $id ?>">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i> <?= __('Assign admins') ?></button>
+                    <?php if (!$r['is_super']): ?>
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#editRoleModal<?= $id ?>"><?= __('Edit') ?></button>
+                        <?php if (!$members): ?>
+                            <form method="POST" action="<?= BASE_URL ?>/settings?tab=roles"
+                                onsubmit="return confirm(<?= __js('Are you sure?') ?>)"><?= csrf_field() ?>
+                                <input type="hidden" name="role_id" value="<?= $id ?>">
+                                <button class="btn btn-sm btn-outline-danger" name="action" value="delete_role"><?= __('Delete') ?></button>
+                            </form>
                         <?php endif; ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-    </div>
+                    <?php endif; ?>
+                </div>
+
+                <div class="modal fade" id="assignRoleModal<?= $id ?>" tabindex="-1" aria-labelledby="assignRoleTitle<?= $id ?>">
+                    <div class="modal-dialog modal-dialog-scrollable">
+                        <form class="modal-content" method="POST" action="<?= BASE_URL ?>/settings?tab=roles"><?= csrf_field() ?>
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="assignRoleTitle<?= $id ?>">
+                                    <?= __('Assign admins') ?>: <?= htmlspecialchars(__($r['name'])) ?></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                            </div>
+                            <div class="modal-body">
+                                <input type="hidden" name="role_id" value="<?= $id ?>">
+                                <p class="small text-muted"><?= __('Each admin has one role. Ticking an admin moves them here from the role they have now.') ?></p>
+                                <?php foreach ($admins as $a):
+                                    $aid = (int) $a['id'];
+                                    $inRole = (int) $a['role_id'] === $id;
+                                    $isMe = $aid === $me; ?>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="user_ids[]" value="<?= $aid ?>"
+                                            id="assign<?= $id ?>_<?= $aid ?>" <?= $inRole ? 'checked' : '' ?> <?= $inRole || $isMe ? 'disabled' : '' ?>>
+                                        <label class="form-check-label" for="assign<?= $id ?>_<?= $aid ?>">
+                                            <bdi><?= htmlspecialchars($a['username']) ?></bdi>
+                                            <span class="d-block small text-muted">
+                                                <?php if ($isMe): ?>
+                                                    <?= __('You can\'t change your own role. Another Super admin can.') ?>
+                                                <?php elseif ($inRole): ?>
+                                                    <?= __('Has this role. To take it away, give them another role.') ?>
+                                                <?php else: ?>
+                                                    <?= __('Now') ?>: <?= $a['role_name'] !== null ? htmlspecialchars(__($a['role_name'])) : __('No role') ?>
+                                                <?php endif; ?>
+                                            </span>
+                                        </label>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="submit" name="action" value="assign_role" class="btn btn-primary"><?= __('Save changes') ?></button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <?php if (!$r['is_super']): ?>
+                    <div class="modal fade" id="editRoleModal<?= $id ?>" tabindex="-1" aria-labelledby="editRoleTitle<?= $id ?>"
+                        <?= $reopen ? 'data-reopen' : '' ?>>
+                        <div class="modal-dialog">
+                            <form class="modal-content" method="POST" action="<?= BASE_URL ?>/settings?tab=roles"><?= csrf_field() ?>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="editRoleTitle<?= $id ?>"><?= __('Edit Role') ?></h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <input type="hidden" name="role_id" value="<?= $id ?>">
+                                    <label class="form-label" for="role_name<?= $id ?>"><?= __('Role name') ?></label>
+                                    <input type="text" name="role_name" id="role_name<?= $id ?>" maxlength="50" class="form-control mb-3" required
+                                        value="<?= htmlspecialchars($reopen ? ($oldRoleEdit['role_name'] ?? '') : $r['name']) ?>">
+                                    <?php permissionChecks("role$id", $r['permissions']); ?>
+                                    <div class="form-text"><?= __('Some permissions include others they need, such as See people.') ?></div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" name="action" value="update_role" class="btn btn-primary"><?= __('Save changes') ?></button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </li>
+        <?php endforeach; ?>
+    </ul>
 
     <h2 class="h5 mt-4"><?= __('Add New Role') ?></h2>
     <form method="POST" action="<?= BASE_URL ?>/settings?tab=roles"><?= csrf_field() ?>

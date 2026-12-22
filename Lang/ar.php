@@ -381,4 +381,12 @@ return [
     'The restore stopped partway. The data as it was before is saved on the server as backups/%s.' => 'توقفت الاستعادة في منتصفها. البيانات كما كانت قبلها محفوظة على الخادم في backups/%s.',
     'Backup restored. The data as it was before is saved on the server as backups/%s.' => 'تمت استعادة النسخة الاحتياطية. البيانات كما كانت قبلها محفوظة على الخادم في backups/%s.',
     'Message now' => 'راسل الآن',
+    'Every permission' => 'كل الصلاحيات',
+    '%d permissions' => '%d صلاحيات',
+    '%d admins' => '%d مشرفين',
+    'No admins yet' => 'لا مشرفين بعد',
+    'Assign admins' => 'تعيين مشرفين',
+    'Each admin has one role. Ticking an admin moves them here from the role they have now.' => 'لكل مشرف دور واحد. تحديد مشرف ينقله إلى هذا الدور من دوره الحالي.',
+    'Has this role. To take it away, give them another role.' => 'لديه هذا الدور. لإزالته، أعطه دوراً آخر.',
+    'Now' => 'الآن',
 ];
