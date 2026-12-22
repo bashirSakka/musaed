@@ -68,15 +68,32 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
             <?php if (can('manage_lists')): ?>
             <!-- ---------------- REASONS ---------------- -->
             <div class="tab-pane fade <?= $tab === 'reasons' ? 'show active' : '' ?>" id="reasons" role="tabpanel">
-                <h2 class="h5"><?= __('Add New Reason') ?></h2>
-                <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <label class="form-label" for="new_reason"><?= __('Reason Name') ?></label>
-                    <input type="text" name="reason_name" id="new_reason" maxlength="255" class="form-control mb-3" required>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0"><?= __('Existing Reasons') ?></h2>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addReasonModal">
+                        <?= __('Add Reason') ?></button>
+                </div>
 
-                    <button class="btn btn-primary" name="action" value="add_reason"> <?= __('Add Reason') ?></button>
-                </form>
-
-                <h2 class="h5"><?= __('Existing Reasons') ?></h2>
+                <div class="modal fade" id="addReasonModal" tabindex="-1" aria-labelledby="addReasonTitle">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="#"><?= csrf_field() ?>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="addReasonTitle"><?= __('Add New Reason') ?></h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <label class="form-label" for="new_reason"><?= __('Reason Name') ?></label>
+                                    <input type="text" name="reason_name" id="new_reason" maxlength="255" class="form-control" required>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary" name="action" value="add_reason"><?= __('Add Reason') ?></button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
 
                 <table class="table table-bordered align-middle bg-white">
                     <thead>
@@ -155,25 +172,42 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
 
             <!-- ---------------- SUPPORT TYPES ---------------- -->
             <div class="tab-pane fade <?= $tab === 'types' ? 'show active' : '' ?>" id="types" role="tabpanel">
-                <h2 class="h5"><?= __('Add New Support Type') ?></h2>
-                <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <label class="form-label" for="new_type"><?= __('Support Name') ?></label>
-                    <input type="text" name="type_name" id="new_type" maxlength="255" class="form-control mb-3" required>
-                    <label class="form-label" for="new_unit"><?= __('Unit, e.g. $ or pack') ?></label>
-                    <input type="text" name="type_unit" id="new_unit" maxlength="50" class="form-control mb-3">
-                    <label class="form-label" for="new_stock"><?= __('In stock') ?></label>
-                    <input type="text" name="type_stock" id="new_stock" class="form-control" inputmode="decimal">
-                    <div class="form-text mb-3"><?= __('How much you have, e.g. 200 packs. Leave it empty for money or anything you don\'t count. Support given takes from it and donations add to it.') ?></div>
-                    <label class="form-label" for="new_default_amount"><?= __('Default amount') ?></label>
-                    <input type="text" name="type_default_amount" id="new_default_amount" class="form-control" inputmode="decimal">
-                    <div class="form-text mb-3"><?= __('Filled in when this support is recorded. It can still be changed each time.') ?></div>
-                    <label class="form-label" for="new_description"><?= __('Description') ?></label>
-                    <textarea name="type_description" id="new_description" maxlength="255" class="form-control mb-3"></textarea>
-                    <button class="btn btn-primary" name="action" value="add_support">
-                        <?= __('Add Type') ?> </button>
-                </form>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0"><?= __('Existing Support Types') ?></h2>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSupportModal">
+                        <?= __('Add Type') ?></button>
+                </div>
 
-                <h2 class="h5"><?= __('Existing Support Types') ?></h2>
+                <div class="modal fade" id="addSupportModal" tabindex="-1" aria-labelledby="addSupportTitle">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="#"><?= csrf_field() ?>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="addSupportTitle"><?= __('Add New Support Type') ?></h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <label class="form-label" for="new_type"><?= __('Support Name') ?></label>
+                                    <input type="text" name="type_name" id="new_type" maxlength="255" class="form-control mb-3" required>
+                                    <label class="form-label" for="new_unit"><?= __('Unit, e.g. $ or pack') ?></label>
+                                    <input type="text" name="type_unit" id="new_unit" maxlength="50" class="form-control mb-3">
+                                    <label class="form-label" for="new_stock"><?= __('In stock') ?></label>
+                                    <input type="text" name="type_stock" id="new_stock" class="form-control" inputmode="decimal">
+                                    <div class="form-text mb-3"><?= __('How much you have, e.g. 200 packs. Leave it empty for money or anything you don\'t count. Support given takes from it and donations add to it.') ?></div>
+                                    <label class="form-label" for="new_default_amount"><?= __('Default amount') ?></label>
+                                    <input type="text" name="type_default_amount" id="new_default_amount" class="form-control" inputmode="decimal">
+                                    <div class="form-text mb-3"><?= __('Filled in when this support is recorded. It can still be changed each time.') ?></div>
+                                    <label class="form-label" for="new_description"><?= __('Description') ?></label>
+                                    <textarea name="type_description" id="new_description" maxlength="255" class="form-control"></textarea>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary" name="action" value="add_support"><?= __('Add Type') ?></button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
                 <table class="table table-bordered align-middle bg-white">
                     <thead>
                         <tr>
@@ -266,15 +300,32 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
 
             <!-- ---------------- SOURCES ---------------- -->
             <div class="tab-pane fade <?= $tab === 'sources' ? 'show active' : '' ?>" id="sources" role="tabpanel">
-                <h2 class="h5"><?= __('Add New Source') ?></h2>
-                <form method="POST" class="mb-4" action="#"><?= csrf_field() ?>
-                    <label class="form-label" for="new_source"><?= __('Source Name') ?></label>
-                    <input type="text" name="source_name" id="new_source" maxlength="255" class="form-control mb-3" required>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h5 mb-0"><?= __('Existing Sources') ?></h2>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSourceModal">
+                        <?= __('Add Source') ?></button>
+                </div>
 
-                    <button class="btn btn-primary" name="action" value="add_source"> <?= __('Add Source') ?></button>
-                </form>
-
-                <h2 class="h5"><?= __('Existing Sources') ?></h2>
+                <div class="modal fade" id="addSourceModal" tabindex="-1" aria-labelledby="addSourceTitle">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="POST" action="#"><?= csrf_field() ?>
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="addSourceTitle"><?= __('Add New Source') ?></h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <label class="form-label" for="new_source"><?= __('Source Name') ?></label>
+                                    <input type="text" name="source_name" id="new_source" maxlength="255" class="form-control" required>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-primary" name="action" value="add_source"><?= __('Add Source') ?></button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
 
                 <table class="table table-bordered align-middle bg-white">
                     <thead>
