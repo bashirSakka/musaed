@@ -25,7 +25,7 @@ function genNav()
     $current = $current === '/message' ? '/filtering' : $current;
     $otherLang = $lang === 'ar' ? 'en' : 'ar';
     ?>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary" aria-label="<?= __('Main menu') ?>">
+    <nav class="navbar navbar-expand-lg bg-white app-navbar" aria-label="<?= __('Main menu') ?>">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="<?= BASE_URL . (home_path() ?? '/') ?>">
                 <i class="bi bi-person-hearts fs-3" aria-hidden="true"></i>
@@ -49,16 +49,16 @@ function genNav()
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-3 py-2 py-lg-0">
-                    <a class="nav-link text-white" href="<?= getUrlWithLang($otherLang) ?>" lang="<?= $otherLang ?>">
+                    <a class="nav-link" href="<?= getUrlWithLang($otherLang) ?>" lang="<?= $otherLang ?>">
                         <i class="bi bi-translate me-1" aria-hidden="true"></i><?= $otherLang === 'ar' ? 'العربية' : 'English' ?></a>
                     <form method="POST" action="<?= BASE_URL ?>/logout" class="d-flex align-items-center gap-2 ms-auto">
                         <?= csrf_field() ?>
-                        <span class="text-white small">
+                        <span class="text-body-secondary small">
                             <i class="bi bi-person-circle" aria-hidden="true"></i>
                             <bdi><?= htmlspecialchars(current_user()['username'] ?? '') ?></bdi>
                             <span class="opacity-75">(<?= htmlspecialchars($role !== null ? __($role) : __('No role')) ?>)</span>
                         </span>
-                        <button type="submit" class="btn btn-outline-light btn-sm">
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">
                             <i class="bi bi-box-arrow-right flip-rtl" aria-hidden="true"></i> <?= __('Log out') ?>
                         </button>
                     </form>

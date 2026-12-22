@@ -33,15 +33,15 @@ $beneficiaries = getBeneficiaries($page);
                 <div class="card-body py-3">
                     <dl class="stats">
                         <div>
-                            <dt><?= __('Total Beneficiaries') ?></dt>
+                            <dt><i class="bi bi-people icon-tile" aria-hidden="true"></i><?= __('Total Beneficiaries') ?></dt>
                             <dd><?= getBeneficiariesCount() ?></dd>
                         </div>
                         <div>
-                            <dt><?= __('Supports Given') ?></dt>
+                            <dt><i class="bi bi-box2-heart icon-tile icon-tile-green" aria-hidden="true"></i><?= __('Supports Given') ?></dt>
                             <dd><?= countGivenSupports() ?></dd>
                         </div>
                         <div>
-                            <dt><?= __('Support Types') ?></dt>
+                            <dt><i class="bi bi-tags icon-tile icon-tile-violet" aria-hidden="true"></i><?= __('Support Types') ?></dt>
                             <dd><?= count(getSupports()) ?></dd>
                         </div>
                     </dl>

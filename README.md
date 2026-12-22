@@ -156,6 +156,14 @@ Needs PHP 8.1+ with `pdo_mysql`, MySQL 8+ or MariaDB 10.4+, and Apache with `.ht
 5. Turn on HTTPS and the redirect to it in the hosting panel, and schedule database backups.
 6. As a Super admin, download a backup from **Settings > Backups** regularly and keep it off the server. Restoring one replaces all the data; the app first saves the data as it was in `backups/` (blocked from the web by `.htaccess`). The largest backup you can restore is the host's upload limit (`upload_max_filesize` and `post_max_size`).
 
+## Look and feel
+
+Colours, corners and shadows are design tokens at the top of `Assets/css/app.css`; change them there, not in the pages. They are handed to Bootstrap, so its buttons, links, fields and tabs follow them.
+
+- **Orange** is the brand and means an action or the current page. Text and buttons use `--app-orange-700`, which passes WCAG AA on white; the lighter `--app-orange-500` is only for icons and decoration.
+- **Green and red** stay Bootstrap's, for success and danger. **Tags** stay neutral so orange keeps standing out.
+- Pieces for new screens: `.icon-tile` (an icon on a soft square, also `-yellow`, `-green`, `-violet`), `.steps` (a numbered list with orange circles), `.section-soft` (a soft orange band) and `.text-accent` (one word of a heading in orange).
+
 ## Tests
 
 ```

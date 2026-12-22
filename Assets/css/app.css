@@ -1,15 +1,212 @@
 /* Shared by every page, loaded after Bootstrap by pageHead() in Components/page_head.php.
    Use logical properties (margin-inline-start, not margin-left) so Arabic and English both work. */
 
+/* ---------------------------------------------------------------------------------------------
+   Design tokens. Change the look here, not in the rules below.
+   Orange is the brand and means "do something" (buttons, links, the current page).
+   Text and buttons use orange-700: white on it, and it on white, pass WCAG AA (5.2:1).
+   orange-500 is too light for text; keep it for icons and decoration.
+   Green and red stay Bootstrap's, for success and danger.
+   --------------------------------------------------------------------------------------------- */
 :root {
-  --app-bg: #f5f7fa;
-  --app-border: #dfe4ea;
-  --app-tag-bg: #e9eef5;
-  --app-tag-text: #2b3a4d;
+  /* Brand */
+  --app-orange-50: #fff5ee;   /* soft sections, selected rows */
+  --app-orange-100: #ffe8d8;
+  --app-orange-200: #fdcba8;  /* borders on orange-50 */
+  --app-orange-500: #f26b1d;  /* icons and decoration only */
+  --app-orange-700: #c2410c;  /* buttons, links, focus */
+  --app-orange-800: #9a3412;  /* hover and pressed */
+  --app-orange-900: #7c2d12;  /* text on orange-50 */
+
+  /* Neutrals, slightly warm to sit with the orange */
+  --app-ink: #1f2430;
+  --app-muted: #5f6573;       /* 5.9:1 on white */
+  --app-bg: #faf8f6;
+  --app-surface: #fff;
+  --app-border: #ece6e1;
+  --app-tag-bg: #f2eeea;
+  --app-tag-text: #3b3330;
+
+  /* Accent tiles: an icon on a soft square of colour (the "services" cards in the design) */
+  --app-tile-orange: var(--app-orange-100);
+  --app-tile-yellow: #fff1c7;
+  --app-tile-green: #dcf5e3;
+  --app-tile-violet: #ece7ff;
+
+  /* Shape */
+  --app-radius-sm: 0.5rem;    /* buttons, fields */
+  --app-radius: 0.75rem;      /* cards */
+  --app-radius-pill: 50rem;   /* tags, step numbers */
+  --app-shadow-sm: 0 1px 2px rgba(31, 36, 48, 0.04), 0 2px 8px rgba(31, 36, 48, 0.05);
+  --app-shadow: 0 4px 12px rgba(31, 36, 48, 0.06), 0 12px 32px rgba(31, 36, 48, 0.06);
+  --app-focus-ring: 0 0 0 0.25rem rgba(194, 65, 12, 0.25);
+
+  /* The same tokens, handed to Bootstrap so its own components follow them */
+  --bs-primary: var(--app-orange-700);
+  --bs-primary-rgb: 194, 65, 12;
+  --bs-primary-text-emphasis: var(--app-orange-900);
+  --bs-primary-bg-subtle: var(--app-orange-50);
+  --bs-primary-border-subtle: var(--app-orange-200);
+  --bs-link-color: var(--app-orange-700);
+  --bs-link-color-rgb: 194, 65, 12;
+  --bs-link-hover-color: var(--app-orange-800);
+  --bs-link-hover-color-rgb: 154, 52, 18;
+  --bs-body-color: var(--app-ink);
+  --bs-body-color-rgb: 31, 36, 48;
+  --bs-secondary-color: var(--app-muted);
+  --bs-border-color: var(--app-border);
+  --bs-border-radius: var(--app-radius-sm);
+  --bs-border-radius-lg: var(--app-radius);
+  --bs-focus-ring-color: rgba(194, 65, 12, 0.25);
+  --bs-box-shadow-sm: var(--app-shadow-sm);
+  --bs-box-shadow: var(--app-shadow);
 }
 
 body {
   background-color: var(--app-bg);
+}
+
+/* ---- Bootstrap components in the brand colours ---- */
+
+.btn {
+  --bs-btn-font-weight: 600;
+  --bs-btn-border-radius: var(--app-radius-sm);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--app-orange-700);
+  --bs-btn-border-color: var(--app-orange-700);
+  --bs-btn-hover-bg: var(--app-orange-800);
+  --bs-btn-hover-border-color: var(--app-orange-800);
+  --bs-btn-active-bg: var(--app-orange-900);
+  --bs-btn-active-border-color: var(--app-orange-900);
+  --bs-btn-disabled-bg: var(--app-orange-700);
+  --bs-btn-disabled-border-color: var(--app-orange-700);
+  --bs-btn-focus-shadow-rgb: 194, 65, 12;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--app-orange-700);
+  --bs-btn-border-color: var(--app-orange-700);
+  --bs-btn-hover-color: var(--app-orange-900);
+  --bs-btn-hover-bg: var(--app-orange-50);
+  --bs-btn-hover-border-color: var(--app-orange-800);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--app-orange-700);
+  --bs-btn-active-border-color: var(--app-orange-700);
+  --bs-btn-disabled-color: var(--app-orange-700);
+  --bs-btn-disabled-border-color: var(--app-orange-700);
+  --bs-btn-focus-shadow-rgb: 194, 65, 12;
+}
+
+.btn-link {
+  --bs-btn-color: var(--app-orange-700);
+  --bs-btn-hover-color: var(--app-orange-800);
+  --bs-btn-active-color: var(--app-orange-900);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--app-orange-500);
+  box-shadow: var(--app-focus-ring);
+}
+
+.form-check-input:checked {
+  background-color: var(--app-orange-700);
+  border-color: var(--app-orange-700);
+}
+
+/* Bootstrap draws the knob of a focused switch in blue; #fdcba8 is --app-orange-200 */
+.form-switch .form-check-input:focus:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fdcba8'/%3e%3c/svg%3e");
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--app-orange-700);
+  font-weight: 600;
+}
+
+.list-group {
+  --bs-list-group-active-bg: var(--app-orange-700);
+  --bs-list-group-active-border-color: var(--app-orange-700);
+  --bs-list-group-action-hover-bg: var(--app-orange-50);
+}
+
+.pagination {
+  --bs-pagination-color: var(--app-orange-700);
+  --bs-pagination-hover-color: var(--app-orange-800);
+  --bs-pagination-focus-color: var(--app-orange-800);
+  --bs-pagination-focus-box-shadow: var(--app-focus-ring);
+  --bs-pagination-active-bg: var(--app-orange-700);
+  --bs-pagination-active-border-color: var(--app-orange-700);
+}
+
+.table {
+  --bs-table-hover-bg: var(--app-orange-50);
+}
+
+/* ---- Brand pieces from the design, for new screens ---- */
+
+/* Soft orange band behind a section */
+.section-soft {
+  background-color: var(--app-orange-50);
+  border-radius: var(--app-radius);
+}
+
+/* Icon on a soft square: put .icon-tile on an <i class="bi ..."> or a <span> around one */
+.icon-tile {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--app-radius-sm);
+  background-color: var(--app-tile-orange);
+  color: var(--app-orange-800);
+  font-size: 1.25rem;
+}
+
+.icon-tile-yellow { background-color: var(--app-tile-yellow); color: #8a5a00; }
+.icon-tile-green { background-color: var(--app-tile-green); color: #1d6b3a; }
+.icon-tile-violet { background-color: var(--app-tile-violet); color: #4c3aa8; }
+
+/* Numbered steps: <ol class="steps"><li><strong>Title</strong> text</li></ol> */
+.steps {
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps > li {
+  position: relative;
+  min-height: 2rem;
+  padding-inline-start: 3rem;
+  margin-bottom: 1rem;
+}
+
+.steps > li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--app-radius-pill);
+  background-color: var(--app-orange-700);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* One word of a heading in the brand colour, as in "Our <span class="text-accent">Agency</span>" */
+.text-accent {
+  color: var(--app-orange-700);
 }
 
 /* Title of the page, with its main action on the other side */
@@ -31,6 +228,9 @@ body {
 
 .card {
   --bs-card-border-color: var(--app-border);
+  --bs-card-border-radius: var(--app-radius);
+  --bs-card-inner-border-radius: calc(var(--app-radius) - 1px);
+  --bs-card-cap-bg: var(--app-surface);
 }
 
 /* Neutral label for names, reasons and totals. Green and red are kept for success and danger. */
@@ -38,7 +238,7 @@ body {
   display: inline-block;
   max-width: 100%;
   padding: 0.2rem 0.6rem;
-  border-radius: 1rem;
+  border-radius: var(--app-radius-pill);
   background-color: var(--app-tag-bg);
   color: var(--app-tag-text);
   font-size: 0.875rem;
@@ -51,7 +251,8 @@ a.tag {
 }
 
 a.tag:hover {
-  background-color: #d8e1ec;
+  background-color: var(--app-orange-100);
+  color: var(--app-orange-900);
 }
 
 /* Icon with no text: keep it big enough to tap */
@@ -69,25 +270,48 @@ a.tag:hover {
   transform: scaleX(-1);
 }
 
-/* Main menu: the current page is underlined as well as brighter */
-.navbar-dark .nav-link {
-  --bs-nav-link-color: #fff;
-  --bs-navbar-active-color: #fff;
+/* Main menu: white bar as in the design; the current page is orange and underlined, not only coloured */
+.app-navbar {
+  border-bottom: 1px solid var(--app-border);
+  box-shadow: var(--app-shadow-sm);
 }
 
-.navbar-dark .nav-link.active {
+.app-navbar .navbar-brand,
+.app-navbar .navbar-brand:hover {
+  color: var(--app-orange-700);
+}
+
+.app-navbar .nav-link {
+  --bs-nav-link-color: var(--app-ink);
+  --bs-nav-link-hover-color: var(--app-orange-800);
+  --bs-navbar-active-color: var(--app-orange-700);
+  font-weight: 500;
+}
+
+.app-navbar .nav-link.active {
   font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.4em;
 }
 
-/* A few numbers side by side, also on phones */
+/* A few numbers side by side, also on phones. Each may start with an .icon-tile. */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
   margin: 0;
+}
+
+.stats .icon-tile {
+  float: inline-start;
+  margin-inline-end: 0.75rem;
+}
+
+@media (max-width: 575.98px) {
+  .stats .icon-tile {
+    display: none; /* three tiles and three numbers don't fit side by side on a phone */
+  }
 }
 
 .stats dt {
