@@ -784,6 +784,44 @@ a.tag:hover {
 .avatar:nth-child(3n + 3) { background-color: #22a06b; }
 .avatar.avatar-more { background-color: var(--app-ink); font-size: 0.75rem; }
 
+/* Admin cards (Settings > Admins): the same folder as a role card, with a big initial.
+   Your own card is the highlighted folder. */
+.admin-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar.avatar-lg {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  margin: 0;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 10px rgba(31, 36, 48, 0.12);
+}
+
+.admin-card-facts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.admin-card-facts dt {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.admin-card-facts dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.admin-card-facts .chip {
+  background-color: rgba(255, 255, 255, 0.7);
+}
+
 tr[data-row-link] {
   cursor: pointer;
 }
