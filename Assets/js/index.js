@@ -205,7 +205,8 @@ function initPage() {
 }
 
 // Grey shapes that shimmer where data is about to appear. "page" is a page being loaded,
-// "search" the results of a live search. They are hidden from screen readers, which hear aria-busy.
+// "statistics" the Statistics page with its charts, "search" the results of a live search.
+// They are hidden from screen readers, which hear aria-busy.
 function shimmer(kind) {
   const box = document.createElement("div");
   box.className = "shimmer-group";
@@ -213,12 +214,28 @@ function shimmer(kind) {
   const cards = '<ul class="person-grid list-unstyled">' +
     '<li class="shimmer-card"><span class="shimmer shimmer-line w-25"></span><span class="shimmer shimmer-line shimmer-title w-75"></span><span class="shimmer shimmer-line w-50"></span><span class="shimmer shimmer-pill"></span></li>'.repeat(6) +
     "</ul>";
+  const top = (button) =>
+    `<div class="page-header"><span class="shimmer shimmer-heading"></span><span class="shimmer ${button}"></span></div>` +
+    '<div class="shimmer-stats">' + '<span class="shimmer shimmer-stat"></span>'.repeat(3) + "</div>" +
+    '<span class="shimmer shimmer-bar"></span>';
+  // A month chart of bars of different heights, and two cards of lying-down bars
+  const monthBars = [55, 80, 65, 95, 75, 40, 60, 85, 70, 90, 50, 65]
+    .map((h) => `<span class="shimmer" style="height: ${h}%"></span>`).join("");
+  const barList = '<div class="shimmer-card">' + '<span class="shimmer shimmer-title w-50"></span>' +
+    [90, 60, 35].map((w) => `<span class="shimmer shimmer-line" style="width: ${w}%"></span>`).join("") + "</div>";
   box.innerHTML = kind === "search" ? cards
-    : '<main class="container py-4">' +
-      '<div class="page-header"><span class="shimmer shimmer-heading"></span><span class="shimmer shimmer-button"></span></div>' +
-      '<div class="shimmer-stats">' + '<span class="shimmer shimmer-stat"></span>'.repeat(3) + "</div>" +
-      '<span class="shimmer shimmer-bar"></span>' + cards + "</main>";
+    : kind === "statistics"
+      ? '<main class="container py-4">' + top("shimmer-filters") +
+        '<div class="shimmer-card mb-4"><span class="shimmer shimmer-title w-25"></span>' +
+        `<div class="shimmer-month-chart">${monthBars}</div></div>` +
+        '<div class="row g-4"><div class="col-lg-6">' + barList + '</div><div class="col-lg-6">' + barList + "</div></div></main>"
+      : '<main class="container py-4">' + top("shimmer-button") + cards + "</main>";
   return box;
+}
+
+// The shimmer that looks like the page at this address
+function shimmerFor(url) {
+  return shimmer(new URL(url, location.href).pathname.endsWith("/statistics") ? "statistics" : "page");
 }
 
 initPage();
@@ -253,7 +270,7 @@ initPage();
     const current = (loading = new AbortController());
     const page = document.getElementById("page");
     page.setAttribute("aria-busy", "true");
-    page.replaceChildren(shimmer("page"));
+    page.replaceChildren(shimmerFor(url));
     try {
       const res = await fetch(url, { headers: { "X-Page-Only": "1" }, signal: current.signal });
       if (!res.ok || res.headers.get("X-Page-Only") !== "1") {
