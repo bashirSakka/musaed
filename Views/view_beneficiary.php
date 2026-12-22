@@ -402,38 +402,40 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label" for="full_name"><?= __('Full Name') ?></label>
-                        <input type="text" name="full_name" id="full_name" maxlength="255" class="form-control"
-                            value="<?= htmlspecialchars($oldEdit['full_name'] ?? $ben->getFullName()) ?>" required>
-                        <?php confirmNameBox($oldEdit, $b_id); ?>
-                    </div>
+                    <ol class="steps">
+                        <li>
+                            <h6 class="steps-title"><?= __('Name and phone') ?></h6>
+                            <div class="mb-3">
+                                <label class="form-label" for="full_name"><?= __('Full Name') ?></label>
+                                <input type="text" name="full_name" id="full_name" maxlength="255" class="form-control"
+                                    value="<?= htmlspecialchars($oldEdit['full_name'] ?? $ben->getFullName()) ?>" required>
+                                <?php confirmNameBox($oldEdit, $b_id); ?>
+                            </div>
+                            <label class="form-label" for="phone"><?= __('Phone') ?></label>
+                            <?php phoneFields($oldEdit, $ben->getPhone() ?? ''); ?>
+                        </li>
 
-                    <div class="mb-3">
-                        <label class="form-label" for="phone"><?= __('Phone') ?></label>
-                        <?php phoneFields($oldEdit, $ben->getPhone() ?? ''); ?>
-                    </div>
+                        <li>
+                            <label class="steps-title" for="reason_id"><?= __('Reason For Help') ?></label>
+                            <?php $selectedReason = $oldEdit['reason_id'] ?? $ben->getReasonId(); ?>
+                            <select name="reason_id" id="reason_id" class="form-select" required>
+                                <?php if (!$selectedReason): ?>
+                                    <option value="" selected disabled>-</option>
+                                <?php endif; ?>
+                                <?php foreach (getAllReasons() as $r): ?>
+                                    <option value="<?= $r->getId() ?>" <?= $r->getId() == $selectedReason ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($r->getName()) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </li>
 
-                    <div class="mb-3">
-                        <label class="form-label" for="reason_id"><?= __('Reason') ?></label>
-                        <?php $selectedReason = $oldEdit['reason_id'] ?? $ben->getReasonId(); ?>
-                        <select name="reason_id" id="reason_id" class="form-select" required>
-                            <?php if (!$selectedReason): ?>
-                                <option value="" selected disabled>-</option>
-                            <?php endif; ?>
-                            <?php foreach (getAllReasons() as $r): ?>
-                                <option value="<?= $r->getId() ?>" <?= $r->getId() == $selectedReason ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($r->getName()) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label" for="personal_notes"><?= __('Notes On Person') ?></label>
-                        <textarea name="personal_notes" id="personal_notes" maxlength="5000" class="form-control"
-                            rows="4"><?= htmlspecialchars($oldEdit['personal_notes'] ?? $ben->getNotes() ?? '') ?></textarea>
-                    </div>
+                        <li>
+                            <label class="steps-title" for="personal_notes"><?= __('Notes On Person') ?></label>
+                            <textarea name="personal_notes" id="personal_notes" maxlength="5000" class="form-control"
+                                rows="4"><?= htmlspecialchars($oldEdit['personal_notes'] ?? $ben->getNotes() ?? '') ?></textarea>
+                        </li>
+                    </ol>
                 </div>
                 <div class="modal-footer gap-2"> <button type="button" class="btn btn-secondary"
                         data-bs-dismiss="modal"><?= __('Cancel') ?></button>

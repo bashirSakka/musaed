@@ -220,6 +220,13 @@ form .steps > li {
   border-bottom: 1px solid var(--app-border);
 }
 
+/* In a pop-up the footer already has a line above it */
+.modal .steps > li:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
 @media (max-width: 575.98px) {
   .steps > li {
     padding-inline-start: 2.5rem; /* keep the fields wide on phones */
