@@ -1,7 +1,7 @@
 <?php
 include_once __DIR__ . '/../Model/Beneficiary.php';
 
-$perPage = 20;
+$perPage = 8;
 $GLOBALS["perPage"] = $perPage;
 function getBeneficiariesCount()
 {
