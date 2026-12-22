@@ -26,6 +26,7 @@ return [
     'Edit' => 'تعديل',
     'Delete' => 'حذف',
     'Edit Beneficiary' => 'تعديل المستفيد',
+    'Name and phone' => 'الاسم ورقم الهاتف',
     'Full Name' => 'الاسم الكامل',
     'Phone' => 'الهاتف',
     'Child in Kottab' => 'الابن في الكتاب',

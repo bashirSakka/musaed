@@ -204,6 +204,28 @@ body {
   font-weight: 700;
 }
 
+/* Heading of a step: one line, level with its number. May be an <h2> or the <label> of the step's only field. */
+.steps-title {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 2rem;
+}
+
+/* A form split into steps: more room between them, and a line between each step and the next */
+form .steps > li {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+@media (max-width: 575.98px) {
+  .steps > li {
+    padding-inline-start: 2.5rem; /* keep the fields wide on phones */
+  }
+}
+
 /* One word of a heading in the brand colour, as in "Our <span class="text-accent">Agency</span>" */
 .text-accent {
   color: var(--app-orange-700);

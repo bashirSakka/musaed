@@ -22,6 +22,7 @@ return [
     // Add beneficiary
     'Add Beneficiary' => 'Add Beneficiary',
     'Add New Beneficiary' => 'Add New Beneficiary',
+    'Name and phone' => 'Name and phone',
     'Full Name' => 'Full Name',
     'Enter full name' => 'Enter full name',
     'Phone' => 'Phone',
