@@ -42,23 +42,6 @@ $beneficiaries = getBeneficiaries($page);
                 </div>
             </dl>
 
-            <div class="card shadow-sm mb-3">
-                <div class="card-body py-3">
-                    <div class="d-flex flex-wrap column-gap-4 row-gap-1">
-                        <?php foreach ([
-                            'Given this month' => ['year' => date('Y'), 'month' => date('n')],
-                            'Given this year' => ['year' => date('Y')],
-                        ] as $label => $period): ?>
-                            <div>
-                                <span class="text-muted small me-1"><?= __($label) ?>:</span>
-                                <?php $totals = getSupportTotals($period); ?>
-                                <?php if ($totals) { showTotals($totals); } else { echo '-'; } ?>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            </div>
-
             <?php if ($beneficiaries): ?>
                 <?php personList($beneficiaries); ?>
             <?php else: ?>

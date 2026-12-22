@@ -28,6 +28,7 @@ function genNav()
     $links = array_filter([
         '/' => can('view_people') ? ['bi-people', 'Beneficiaries'] : null,
         '/filtering' => can('view_reports') ? ['bi-bar-chart', 'Reports'] : null,
+        '/statistics' => can('view_reports') ? ['bi-graph-up', 'Statistics'] : null,
         '/donations' => can('view_donations') ? ['bi-cash-coin', 'Donations'] : null,
         '/archive' => can('archive_people') ? ['bi-archive', 'Archive'] : null,
         '/settings' => can_open_settings() ? ['bi-gear', 'Settings'] : null,

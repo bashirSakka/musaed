@@ -24,6 +24,7 @@ require_once 'Controller/AdminController.php';
 require_once 'Controller/DonationController.php';
 require_once 'Controller/ExportController.php';
 require_once 'Controller/BackupController.php';
+require_once 'Controller/StatisticsController.php';
 
 $pdo = require 'Config/db.php';
 
@@ -86,6 +87,7 @@ $routes = [
     '/add_beneficiary' => ['Views/add_beneficiary.php', 'edit_people'],
     '/view_beneficiary' => ['Views/view_beneficiary.php', 'view_people'],
     '/filtering' => ['Views/filtering.php', 'view_reports'],
+    '/statistics' => ['Views/statistics.php', 'view_reports'],
     '/message' => ['Views/message.php', 'send_messages'],
     '/archive' => ['Views/archive.php', 'archive_people'],
     '/donations' => ['Views/donations.php', 'view_donations'],
