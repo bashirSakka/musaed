@@ -201,6 +201,11 @@ function initPage() {
     });
   });
 
+  // Forms without a button: a new choice shows its page at once
+  document.querySelectorAll("form[data-submit-on-change]").forEach((form) => {
+    form.addEventListener("change", () => form.requestSubmit());
+  });
+
   if (typeof initDonations === "function") initDonations();
 }
 

@@ -11,7 +11,7 @@ $yearLabel = $thisYear ? __('Given this year') : sprintf(__('Given in %d'), $yea
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Statistics') ?></h1>
-            <form method="GET" class="d-flex flex-wrap align-items-end gap-2">
+            <form method="GET" class="d-flex flex-wrap align-items-end gap-2" data-submit-on-change>
                 <div>
                     <label class="form-label small text-muted mb-1" for="stats_year"><?= __('Year') ?></label>
                     <select name="year" id="stats_year" class="form-select form-select-sm">
@@ -30,7 +30,8 @@ $yearLabel = $thisYear ? __('Given this year') : sprintf(__('Given in %d'), $yea
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-sm"><?= __('Show') ?></button>
+                <!-- Choosing a year or type shows it at once (index.js); the button is only for browsers without scripts -->
+                <noscript><button type="submit" class="btn btn-primary btn-sm"><?= __('Show') ?></button></noscript>
             </form>
         </div>
 
