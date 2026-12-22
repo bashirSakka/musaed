@@ -40,35 +40,52 @@ function permissionChecks(string $prefix, array $checked): void
 ?>
 <!-- ---------------- ADMINS ---------------- -->
 <div class="tab-pane fade <?= $tab === 'admins' ? 'show active' : '' ?>" id="admins" role="tabpanel">
-    <h2 class="h5"><?= __('Add New Admin') ?></h2>
-    <form method="POST" class="mb-4" action="<?= BASE_URL ?>/settings?tab=admins" autocomplete="off"><?= csrf_field() ?>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label" for="new_username"><?= __('Username') ?></label>
-                <input type="text" name="username" id="new_username" maxlength="50" class="form-control" required
-                    value="<?= htmlspecialchars($oldAdd['username'] ?? '') ?>" autocomplete="off">
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="new_role"><?= __('Role') ?></label>
-                <?php roleSelect($roles, 'new_role', $oldAdd['role_id'] ?? ''); ?>
-                <div class="form-text"><?= __('Give the role with the least access that is enough for their work.') ?></div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="new_password"><?= __('Password') ?></label>
-                <input type="password" name="password" id="new_password" minlength="10" maxlength="72" class="form-control"
-                    required autocomplete="new-password">
-                <div class="form-text"><?= __('At least 10 characters.') ?></div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="new_password_repeat"><?= __('Repeat password') ?></label>
-                <input type="password" name="password_repeat" id="new_password_repeat" minlength="10" maxlength="72"
-                    class="form-control" required autocomplete="new-password">
-            </div>
-        </div>
-        <button class="btn btn-primary mt-3" name="action" value="add_admin"><?= __('Add Admin') ?></button>
-    </form>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 mb-0"><?= __('Existing Admins') ?></h2>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAdminModal">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Add New Admin') ?></button>
+    </div>
 
-    <h2 class="h5"><?= __('Existing Admins') ?></h2>
+    <!-- Add admin modal. It opens again after a rejected save so the username and role are not lost. -->
+    <div class="modal fade" id="addAdminModal" tabindex="-1" aria-labelledby="addAdminTitle" <?= $oldAdd ? 'data-reopen' : '' ?>>
+        <div class="modal-dialog modal-lg">
+            <form class="modal-content" method="POST" action="<?= BASE_URL ?>/settings?tab=admins" autocomplete="off"><?= csrf_field() ?>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addAdminTitle"><?= __('Add New Admin') ?></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="new_username"><?= __('Username') ?></label>
+                            <input type="text" name="username" id="new_username" maxlength="50" class="form-control" required
+                                value="<?= htmlspecialchars($oldAdd['username'] ?? '') ?>" autocomplete="off">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="new_role"><?= __('Role') ?></label>
+                            <?php roleSelect($roles, 'new_role', $oldAdd['role_id'] ?? ''); ?>
+                            <div class="form-text"><?= __('Give the role with the least access that is enough for their work.') ?></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="new_password"><?= __('Password') ?></label>
+                            <input type="password" name="password" id="new_password" minlength="10" maxlength="72" class="form-control"
+                                required autocomplete="new-password">
+                            <div class="form-text"><?= __('At least 10 characters.') ?></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="new_password_repeat"><?= __('Repeat password') ?></label>
+                            <input type="password" name="password_repeat" id="new_password_repeat" minlength="10" maxlength="72"
+                                class="form-control" required autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" name="action" value="add_admin" class="btn btn-primary"><?= __('Add Admin') ?></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                </div>
+            </form>
+        </div>
+    </div>
     <ul class="role-grid list-unstyled">
         <?php foreach ($admins as $a):
             $id = (int) $a['id'];
@@ -158,7 +175,11 @@ function permissionChecks(string $prefix, array $checked): void
 <div class="tab-pane fade <?= $tab === 'roles' ? 'show active' : '' ?>" id="roles" role="tabpanel">
     <p class="text-muted"><?= __('A role is what its admins may do. Give each role only what that work needs. Only Super admins can manage admins and roles.') ?></p>
 
-    <h2 class="h5"><?= __('Existing Roles') ?></h2>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 mb-0"><?= __('Existing Roles') ?></h2>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRoleModal">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> <?= __('Add New Role') ?></button>
+    </div>
     <?php
     $adminsByRole = [];
     foreach ($admins as $a) {
@@ -295,13 +316,26 @@ function permissionChecks(string $prefix, array $checked): void
         <?php endforeach; ?>
     </ul>
 
-    <h2 class="h5 mt-4"><?= __('Add New Role') ?></h2>
-    <form method="POST" action="<?= BASE_URL ?>/settings?tab=roles"><?= csrf_field() ?>
-        <label class="form-label" for="new_role_name"><?= __('Role name') ?></label>
-        <input type="text" name="role_name" id="new_role_name" maxlength="50" class="form-control mb-3" required
-            value="<?= htmlspecialchars($oldRoleAdd['role_name'] ?? '') ?>">
-        <p class="small text-muted mb-2"><?= __('A new role starts with nothing ticked. Tick only what it needs.') ?></p>
-        <?php permissionChecks('new_role', []); ?>
-        <button class="btn btn-primary mt-2" name="action" value="add_role"><?= __('Add Role') ?></button>
-    </form>
+    <!-- Add role modal. It opens again after a rejected save so the name and ticks are not lost. -->
+    <div class="modal fade" id="addRoleModal" tabindex="-1" aria-labelledby="addRoleTitle" <?= $oldRoleAdd ? 'data-reopen' : '' ?>>
+        <div class="modal-dialog modal-dialog-scrollable">
+            <form class="modal-content" method="POST" action="<?= BASE_URL ?>/settings?tab=roles"><?= csrf_field() ?>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addRoleTitle"><?= __('Add New Role') ?></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= __('Cancel') ?>"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label" for="new_role_name"><?= __('Role name') ?></label>
+                    <input type="text" name="role_name" id="new_role_name" maxlength="50" class="form-control mb-3" required
+                        value="<?= htmlspecialchars($oldRoleAdd['role_name'] ?? '') ?>">
+                    <p class="small text-muted mb-2"><?= __('A new role starts with nothing ticked. Tick only what it needs.') ?></p>
+                    <?php permissionChecks('new_role', (array) ($oldRoleAdd['permissions'] ?? [])); ?>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" name="action" value="add_role" class="btn btn-primary"><?= __('Add Role') ?></button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= __('Cancel') ?></button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
