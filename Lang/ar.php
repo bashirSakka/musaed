@@ -380,4 +380,5 @@ return [
     'This file no longer exists.' => 'هذا الملف لم يعد موجوداً.',
     'The restore stopped partway. The data as it was before is saved on the server as backups/%s.' => 'توقفت الاستعادة في منتصفها. البيانات كما كانت قبلها محفوظة على الخادم في backups/%s.',
     'Backup restored. The data as it was before is saved on the server as backups/%s.' => 'تمت استعادة النسخة الاحتياطية. البيانات كما كانت قبلها محفوظة على الخادم في backups/%s.',
+    'Message now' => 'راسل الآن',
 ];

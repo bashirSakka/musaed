@@ -383,4 +383,5 @@ return [
     'This file no longer exists.' => 'This file no longer exists.',
     'The restore stopped partway. The data as it was before is saved on the server as backups/%s.' => 'The restore stopped partway. The data as it was before is saved on the server as backups/%s.',
     'Backup restored. The data as it was before is saved on the server as backups/%s.' => 'Backup restored. The data as it was before is saved on the server as backups/%s.',
+    'Message now' => 'Message now',
 ];
