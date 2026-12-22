@@ -29,23 +29,23 @@ $beneficiaries = getBeneficiaries($page);
             data-login="<?= htmlspecialchars(__('Login')) ?>"></div>
 
         <div id="defaultResults">
+            <dl class="stats mb-4">
+                <div>
+                    <dt><i class="bi bi-people icon-tile icon-tile-orange" aria-hidden="true"></i><?= __('Total Beneficiaries') ?></dt>
+                    <dd><?= getBeneficiariesCount() ?></dd>
+                </div>
+                <div>
+                    <dt><i class="bi bi-box2-heart icon-tile icon-tile-green" aria-hidden="true"></i><?= __('Supports Given') ?></dt>
+                    <dd><?= countGivenSupports() ?></dd>
+                </div>
+                <div>
+                    <dt><i class="bi bi-tags icon-tile icon-tile-violet" aria-hidden="true"></i><?= __('Support Types') ?></dt>
+                    <dd><?= count(getSupports()) ?></dd>
+                </div>
+            </dl>
+
             <div class="card shadow-sm mb-3">
                 <div class="card-body py-3">
-                    <dl class="stats">
-                        <div>
-                            <dt><i class="bi bi-people icon-tile" aria-hidden="true"></i><?= __('Total Beneficiaries') ?></dt>
-                            <dd><?= getBeneficiariesCount() ?></dd>
-                        </div>
-                        <div>
-                            <dt><i class="bi bi-box2-heart icon-tile icon-tile-green" aria-hidden="true"></i><?= __('Supports Given') ?></dt>
-                            <dd><?= countGivenSupports() ?></dd>
-                        </div>
-                        <div>
-                            <dt><i class="bi bi-tags icon-tile icon-tile-violet" aria-hidden="true"></i><?= __('Support Types') ?></dt>
-                            <dd><?= count(getSupports()) ?></dd>
-                        </div>
-                    </dl>
-                    <hr class="my-2">
                     <div class="d-flex flex-wrap column-gap-4 row-gap-1">
                         <?php foreach ([
                             'Given this month' => ['year' => date('Y'), 'month' => date('n')],

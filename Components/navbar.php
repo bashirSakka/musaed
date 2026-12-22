@@ -28,8 +28,8 @@ function genNav()
     <nav class="navbar navbar-expand-lg bg-white app-navbar" aria-label="<?= __('Main menu') ?>">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2" href="<?= BASE_URL . (home_path() ?? '/') ?>">
-                <i class="bi bi-person-hearts fs-3" aria-hidden="true"></i>
-                <span class="fw-bold fs-4" lang="ar"><?= APP_NAME ?></span>
+                <i class="bi bi-person-hearts app-navbar-logo" aria-hidden="true"></i>
+                <span class="fw-bold" lang="ar"><?= APP_NAME ?></span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainMenu"
@@ -38,18 +38,18 @@ function genNav()
             </button>
 
             <div class="collapse navbar-collapse" id="mainMenu">
-                <ul class="navbar-nav me-auto">
+                <ul class="navbar-nav mx-lg-auto gap-lg-2">
                     <?php foreach ($links as $path => [$icon, $label]): ?>
                         <li class="nav-item">
                             <a class="nav-link <?= $path === $current ? 'active' : '' ?>" href="<?= BASE_URL . $path ?>"
                                 <?= $path === $current ? 'aria-current="page"' : '' ?>>
-                                <i class="bi <?= $icon ?> me-1" aria-hidden="true"></i><?= __($label) ?></a>
+                                <?= __($label) ?></a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
 
                 <div class="d-flex flex-wrap align-items-center gap-3 py-2 py-lg-0">
-                    <a class="nav-link" href="<?= getUrlWithLang($otherLang) ?>" lang="<?= $otherLang ?>">
+                    <a class="nav-link small" href="<?= getUrlWithLang($otherLang) ?>" lang="<?= $otherLang ?>">
                         <i class="bi bi-translate me-1" aria-hidden="true"></i><?= $otherLang === 'ar' ? 'العربية' : 'English' ?></a>
                     <form method="POST" action="<?= BASE_URL ?>/logout" class="d-flex align-items-center gap-2 ms-auto">
                         <?= csrf_field() ?>
@@ -58,7 +58,7 @@ function genNav()
                             <bdi><?= htmlspecialchars(current_user()['username'] ?? '') ?></bdi>
                             <span class="opacity-75">(<?= htmlspecialchars($role !== null ? __($role) : __('No role')) ?>)</span>
                         </span>
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                        <button type="submit" class="btn btn-primary btn-sm px-3">
                             <i class="bi bi-box-arrow-right flip-rtl" aria-hidden="true"></i> <?= __('Log out') ?>
                         </button>
                     </form>
