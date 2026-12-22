@@ -6,11 +6,7 @@ if (isset($_POST["submit_btn"])) {
 }
 $old = old_input('add_beneficiary'); // what was typed, if it was just rejected
 ?>
-<?php pageHead(__("Add Beneficiary")); ?>
-<body>
-
-    <!-- Navbar -->
-    <?php genNav() ?>
+<?php $pageTitle = __("Add Beneficiary"); ?>
 
     <main class="container py-4">
 
@@ -101,8 +97,3 @@ $old = old_input('add_beneficiary'); // what was typed, if it was just rejected
         </div>
 
     </main>
-
-    <?php pageScripts(); ?>
-</body>
-
-</html>

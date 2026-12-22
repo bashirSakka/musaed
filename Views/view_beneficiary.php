@@ -93,9 +93,7 @@ foreach (getBeneficiarySupports($b_id) as $record) {
 }
 $deletedRecords = getBeneficiarySupports($b_id, true);
 ?>
-<?php pageHead(__('Beneficiary Details') . ' - ' . $ben->getFullName()); ?>
-<body>
-    <?php genNav(); ?>
+<?php $pageTitle = __('Beneficiary Details') . ' - ' . $ben->getFullName(); ?>
 
     <main class="container py-4">
         <?php show_messages(); ?>
@@ -447,7 +445,3 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
         </div>
     </div>
     <?php endif; ?>
-    <?php pageScripts(); ?>
-</body>
-
-</html>

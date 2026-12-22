@@ -42,9 +42,8 @@ $tabs = array_keys(array_filter([
 ]));
 $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
 ?>
-<?php pageHead(__('Settings')); ?>
-<body>
-    <?php genNav() ?>
+<?php $pageTitle = __('Settings'); ?>
+
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Settings') ?></h1>
@@ -336,8 +335,3 @@ $tab = in_array($_GET['tab'] ?? '', $tabs, true) ? $_GET['tab'] : $tabs[0];
             } ?>
         </div>
     </main>
-
-    <?php pageScripts(); ?>
-</body>
-
-</html>

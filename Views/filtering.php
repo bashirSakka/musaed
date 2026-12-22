@@ -5,9 +5,8 @@ $filters = reportFilters($_GET);
 $beneficiaries = getFilteredBeneficiaries($filters);
 $filtered = (bool) array_filter($filters);
 ?>
-<?php pageHead(__('Reports')); ?>
-<body>
-    <?php genNav() ?>
+<?php $pageTitle = __('Reports'); ?>
+
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Reports') ?></h1>
@@ -157,7 +156,3 @@ $filtered = (bool) array_filter($filters);
             </div>
         </div>
     </main>
-    <?php pageScripts(); ?>
-</body>
-
-</html>

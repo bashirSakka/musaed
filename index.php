@@ -108,7 +108,17 @@ if (array_key_exists($uri, $routes)) {
     } elseif ($uri === '/settings' && !can_open_settings()) {
         forbidden();
     }
+    if ($uri === '/export') { // a print page of its own, with no menu
+        require $view;
+        exit;
+    }
+    // The view prints only its page and names it in $pageTitle; renderPage adds the rest.
+    // A view that redirects or stops early exits here, and what it printed is sent as it is.
+    $pageTitle = APP_NAME;
+    ob_start();
     require $view;
+    $content = ob_get_clean();
+    renderPage($pageTitle, $content);
 } else {
     http_response_code(404);
     echo '<!DOCTYPE html><meta charset="UTF-8"><p style="font-family:sans-serif;text-align:center;margin-top:4rem">'

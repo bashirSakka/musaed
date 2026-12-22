@@ -3,9 +3,7 @@ $lastPage = max(1, (int) totalPages());
 $page = min($lastPage, max(1, (int) ($_GET['page'] ?? 1)));
 $beneficiaries = getBeneficiaries($page);
 ?>
-<?php pageHead(__('Beneficiaries')); ?>
-<body>
-    <?php genNav() ?>
+<?php $pageTitle = __('Beneficiaries'); ?>
 
     <main class="container py-4">
         <div class="page-header">
@@ -82,8 +80,3 @@ $beneficiaries = getBeneficiaries($page);
             <?php endif; ?>
         </div>
     </main>
-
-    <?php pageScripts(); ?>
-</body>
-
-</html>

@@ -16,9 +16,8 @@ foreach ($recipients as $b) {
     }
 }
 ?>
-<?php pageHead(__('Send a message')); ?>
-<body>
-    <?php genNav() ?>
+<?php $pageTitle = __('Send a message'); ?>
+
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Send a message') ?></h1>
@@ -99,7 +98,3 @@ foreach ($recipients as $b) {
             </div>
         <?php endif; ?>
     </main>
-    <?php pageScripts(); ?>
-</body>
-
-</html>

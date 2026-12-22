@@ -869,3 +869,61 @@ tr[data-row-link] {
 .min-w-0 {
   min-width: 0;
 }
+
+/* Shimmer: grey shapes with a moving shine, shown where data is about to appear
+   (a page the navbar is loading, live search results). Made in shimmer() in index.js. */
+.shimmer {
+  display: block;
+  border-radius: var(--app-radius-sm);
+  background: linear-gradient(90deg, #eee8e3 25%, #f8f4f1 50%, #eee8e3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+[dir="rtl"] .shimmer { animation-direction: reverse; } /* the shine moves the way the text reads */
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; }
+}
+
+.shimmer-heading { width: 12rem; height: 2rem; }
+.shimmer-button { width: 9rem; height: 2.4rem; }
+.shimmer-bar { height: 3.5rem; margin-bottom: 1rem; border-radius: var(--app-radius-lg); }
+
+.shimmer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.shimmer-stat { height: 6rem; border-radius: var(--app-radius-lg); }
+
+.shimmer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 1.25rem;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  background-color: var(--app-surface);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.shimmer-line { height: 0.8rem; }
+.shimmer-title { height: 1.25rem; }
+.shimmer-pill { width: 7rem; height: 2rem; margin-top: auto; border-radius: var(--app-radius-pill); }
+
+@media (max-width: 575.98px) {
+  .shimmer-stats { gap: 0.5rem; }
+  .shimmer-stat { height: 5rem; }
+}
+
+/* The router moves focus to the new page's heading for screen readers; no ring is needed there */
+h1[tabindex="-1"]:focus { outline: none; }

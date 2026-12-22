@@ -1,7 +1,6 @@
 <?php $archived = getArchivedBeneficiaries(); ?>
-<?php pageHead(__('Archive')); ?>
-<body>
-    <?php genNav() ?>
+<?php $pageTitle = __('Archive'); ?>
+
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Archived people') ?></h1>
@@ -42,7 +41,3 @@
             </div>
         <?php endif; ?>
     </main>
-    <?php pageScripts(); ?>
-</body>
-
-</html>

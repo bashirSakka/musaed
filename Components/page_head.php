@@ -26,11 +26,49 @@ function pageHead(string $title): void
 <?php
 }
 
-// Scripts at the end of the page
+// Scripts at the end of the page. Bootstrap comes first, so the page scripts can use it straight away.
 function pageScripts(): void
 {
     ?>
-    <script src="<?= asset('Assets/js/index.js') ?>"></script>
     <script src="<?= asset('node_modules/bootstrap/dist/js/bootstrap.bundle.min.js') ?>"></script>
+    <script src="<?= asset('Assets/js/donations.js') ?>"></script>
+    <script src="<?= asset('Assets/js/index.js') ?>"></script>
+<?php
+}
+
+// Did the navbar ask for the page only? It then swaps it in and keeps itself (see the router in index.js).
+function wantsPageOnly(): bool
+{
+    return ($_SERVER['HTTP_X_PAGE_ONLY'] ?? '') === '1';
+}
+
+// The swappable part of every page: what the view printed, with the title and the menu item it belongs to
+function pageContent(string $title, string $content): void
+{
+    ?>
+    <div id="page" data-title="<?= htmlspecialchars($title . ' · ' . APP_NAME) ?>" data-nav="<?= htmlspecialchars(navCurrent()) ?>">
+<?= $content ?>
+    </div>
+<?php
+}
+
+// A view's output in a whole page (head, navbar, scripts), or alone when the navbar asked for the page only
+function renderPage(string $title, string $content): void
+{
+    header('Vary: X-Page-Only'); // the two answers for one address must not be cached as one
+    if (wantsPageOnly()) {
+        header('X-Page-Only: 1'); // tells the router this really is a page, not a login or error page
+        pageContent($title, $content);
+        return;
+    }
+    pageHead($title);
+    ?>
+<body>
+    <?php genNav(); ?>
+    <?php pageContent($title, $content); ?>
+    <?php pageScripts(); ?>
+</body>
+
+</html>
 <?php
 }

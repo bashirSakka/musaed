@@ -114,9 +114,8 @@ function newDonorsBox(string $form, array $names): void
     <?php
 }
 ?>
-<?php pageHead(__('Donations')); ?>
-<body>
-    <?php genNav() ?>
+<?php $pageTitle = __('Donations'); ?>
+
     <main class="container py-4">
         <div class="page-header">
             <h1><?= __('Donations') ?></h1>
@@ -470,9 +469,3 @@ function newDonorsBox(string $form, array $names): void
             </div>
         <?php endforeach; ?>
     <?php endif; ?>
-
-    <?php pageScripts(); ?>
-    <script src="<?= asset('Assets/js/donations.js') ?>"></script>
-</body>
-
-</html>
