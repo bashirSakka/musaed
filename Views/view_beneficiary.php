@@ -110,7 +110,8 @@ $deletedRecords = getBeneficiarySupports($b_id, true);
             </div>
         <?php endif; ?>
 
-        <div class="card shadow-sm mb-4">
+        <div class="card feature-card mb-4">
+            <i class="bi bi-person icon-tile" aria-hidden="true"></i>
             <div class="card-body">
                 <div class="page-header mb-3">
                     <div>

@@ -356,6 +356,31 @@ form .steps > li {
 .feature-card > .icon-tile-green:first-child { background-color: #22c55e; }
 .feature-card > .icon-tile-violet:first-child { background-color: #7c5cff; }
 
+/* The same look on a Bootstrap card: <div class="card feature-card"><i class="... icon-tile"></i><div class="card-header">...
+   The header or body after the icon gets room for it. */
+.card.feature-card {
+  padding: 0;
+}
+
+.card.feature-card > .icon-tile:first-child {
+  z-index: 1;
+}
+
+/* Full-height cards side by side: the room above the icon is part of the height */
+.card.feature-card.h-100 {
+  height: calc(100% - 1rem) !important;
+}
+
+.card.feature-card > .icon-tile:first-child + .card-header,
+.card.feature-card > .icon-tile:first-child + .card-body {
+  padding-top: 2.25rem;
+}
+
+/* Bootstrap rounds only a header that comes first; here the icon comes first */
+.card.feature-card > .icon-tile:first-child + .card-header {
+  border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
+}
+
 a.feature-card:hover,
 .feature-card:has(a:hover) {
   transform: translateY(-2px);

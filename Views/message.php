@@ -33,7 +33,8 @@ foreach ($recipients as $b) {
         <?php else: ?>
             <div class="row g-4">
                 <div class="col-lg-5">
-                    <div class="card shadow-sm">
+                    <div class="card feature-card">
+                        <i class="bi bi-chat-text icon-tile" aria-hidden="true"></i>
                         <div class="card-body">
                             <label class="form-label fw-semibold" for="messageText"><?= __('Message') ?></label>
                             <textarea id="messageText" class="form-control" rows="8" dir="auto"
@@ -52,7 +53,8 @@ foreach ($recipients as $b) {
                 </div>
 
                 <div class="col-lg-7">
-                    <div class="card shadow-sm">
+                    <div class="card feature-card">
+                        <i class="bi bi-people icon-tile icon-tile-green" aria-hidden="true"></i>
                         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
                             <h2 class="h6 fw-bold mb-0">
                                 <?= __('Recipients') ?>:

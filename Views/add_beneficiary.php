@@ -18,10 +18,10 @@ $old = old_input('add_beneficiary'); // what was typed, if it was just rejected
             <div class="col-lg-8">
 
                 <!-- Card -->
-                <div class="card shadow-sm">
+                <div class="card feature-card">
+                    <i class="bi bi-person-plus-fill icon-tile" aria-hidden="true"></i>
                     <div class="card-header bg-white">
                         <h1 class="h4 mb-0 fw-bold">
-                            <i class="bi bi-person-plus-fill"></i>
                             <?= __("Add New Beneficiary") ?>
                         </h1>
                     </div>

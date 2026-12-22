@@ -9,9 +9,10 @@ $size = fn(int $bytes) => $bytes >= 1048576 ? round($bytes / 1048576, 1) . ' MB'
 <div class="tab-pane fade <?= $tab === 'backups' ? 'show active' : '' ?>" id="backups" role="tabpanel">
     <div class="row g-4">
         <div class="col-lg-6">
-            <section class="card shadow-sm h-100">
+            <section class="card feature-card h-100">
+                <i class="bi bi-download icon-tile" aria-hidden="true"></i>
                 <div class="card-body">
-                    <h2 class="h5"><i class="bi bi-download" aria-hidden="true"></i> <?= __('Download a backup') ?></h2>
+                    <h2 class="h5"><?= __('Download a backup') ?></h2>
                     <p class="text-muted"><?= __('A file with all the data: people, support, donations, lists, admins and roles. Keep it somewhere safe and private, because it holds personal data.') ?></p>
                     <form method="POST"><?= csrf_field() ?>
                         <button class="btn btn-primary" name="action" value="download_backup">
@@ -23,9 +24,10 @@ $size = fn(int $bytes) => $bytes >= 1048576 ? round($bytes / 1048576, 1) . ' MB'
         </div>
 
         <div class="col-lg-6">
-            <section class="card shadow-sm h-100 border-danger-subtle">
+            <section class="card feature-card h-100 border-danger-subtle">
+                <i class="bi bi-upload icon-tile icon-tile-yellow" aria-hidden="true"></i>
                 <div class="card-body">
-                    <h2 class="h5"><i class="bi bi-upload" aria-hidden="true"></i> <?= __('Restore a backup') ?></h2>
+                    <h2 class="h5"><?= __('Restore a backup') ?></h2>
                     <div class="alert alert-warning small">
                         <?= __('Restoring replaces all the data with what is in the file. Changes made after the backup are lost. The admins and passwords also go back to what they were, so you may need to sign in again.') ?>
                         <?= __('A copy of the data as it is now is saved on the server first.') ?>

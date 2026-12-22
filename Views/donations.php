@@ -147,7 +147,8 @@ function newDonorsBox(string $form, array $names): void
             <div class="tab-pane fade <?= $tab === 'donations' ? 'show active' : '' ?>" id="donationsTab" role="tabpanel">
                 <?php $balance = getDonationBalance($filters['date_from'], $filters['date_to']); ?>
                 <?php if ($balance): ?>
-                    <section class="card shadow-sm mb-4">
+                    <section class="card feature-card mb-4">
+                        <i class="bi bi-wallet2 icon-tile icon-tile-green" aria-hidden="true"></i>
                         <div class="card-header fw-bold">
                             <?= __('Balance') ?><?php if ($rangeLabel !== ''): ?> <bdi><?= htmlspecialchars($rangeLabel) ?></bdi><?php endif; ?>
                         </div>

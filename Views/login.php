@@ -15,7 +15,8 @@ $loginError = $loginError ?? null;
                     <p class="text-muted mb-0"><?= __('Sign in to continue') ?></p>
                 </div>
 
-                <div class="card shadow-sm">
+                <div class="card feature-card">
+                    <i class="bi bi-shield-lock icon-tile" aria-hidden="true"></i>
                     <div class="card-body p-4">
                         <?php if ($loginError): ?>
                             <div class="alert alert-danger py-2" role="alert">

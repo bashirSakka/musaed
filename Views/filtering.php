@@ -19,7 +19,8 @@ $filtered = (bool) array_filter($filters);
                     data-bs-target="#filters" aria-controls="filters" aria-expanded="false">
                     <i class="bi bi-funnel<?= $filtered ? '-fill' : '' ?>" aria-hidden="true"></i> <?= __('Filters') ?>
                 </button>
-                <div class="card shadow-sm collapse d-md-block mt-2 mt-md-0" id="filters">
+                <div class="card feature-card collapse d-md-block" id="filters">
+                    <i class="bi bi-funnel icon-tile icon-tile-violet" aria-hidden="true"></i>
                     <h2 class="card-header h6 fw-bold mb-0"><?= __('Filters') ?></h2>
                     <div class="card-body">
                         <form method="GET">
